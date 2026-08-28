@@ -220,20 +220,21 @@ public class ShapeShader {
             // 1.21.11 port: rect/liquidglass SDF -> geometry (SystemShapes). Segmented pills,
             // dual-box fillet unions and the liquid-glass screen distortion degrade to the
             // plain rounded-rect form; fill/border/shadow keep their exact colors and geometry.
-            float rtl = value7;
-            float rtr = value4;
-            float rbr = value15;
-            float rbl = value6;
+            // Radius.xyzw = (TL, BL, TR, BR) via GlUniform.set(value4, value2, value3, value)
+            float rtl = value6;
+            float rtr = value15;
+            float rbr = value7;
+            float rbl = value4;
             if (hasShadow) {
-               SystemShapes.shadowRoundRect(matrix4f, value5, value16, value8, value12, rtl, rtr, rbr, rbl, value11, value10, value17, count2, value14);
+               SystemShapes.shadowRoundRect(matrix4f, value5, value16, value12, value8, rtl, rtr, rbr, rbl, value10, value11, value17, count2, value14);
             }
 
             if (fillA > 0.0F) {
-               SystemShapes.fillRoundRect(matrix4f, value5, value16, value8, value12, rtl, rtr, rbr, rbl, count3, value14);
+               SystemShapes.fillRoundRect(matrix4f, value5, value16, value12, value8, rtl, rtr, rbr, rbl, count3, value14);
             }
 
             if (borderA > 0.0F) {
-               SystemShapes.strokeRoundRect(matrix4f, value5, value16, value8, value12, rtl, rtr, rbr, rbl, value13, count, value14);
+               SystemShapes.strokeRoundRect(matrix4f, value5, value16, value12, value8, rtl, rtr, rbr, rbl, value13, count, value14);
             }
          }
       }
