@@ -115,7 +115,7 @@ public class ClickGuiScreen extends Screen implements Theme, UiMetrics {
             float f4 = buttonwidget.getValue238() * f2;
             float f5 = buttonwidget.getValue235() + buttonwidget.getValue237() * 0.5F - f3 * 0.5F;
             float f6 = buttonwidget.getValue236() + buttonwidget.getValue238() * 0.5F + buttonwidget.getFloat3() - f4 * 0.5F;
-            drawContext.draw();
+            drawContext.drawDeferredElements();
             float f12 = f1 * value;
             float f13 = buttonwidget.getFloat() * f2;
             float f11 = this.getFloat();
@@ -329,7 +329,7 @@ public class ClickGuiScreen extends Screen implements Theme, UiMetrics {
          float f7 = f3 * value;
          float f8 = value4 + (f4 - value4) * value - f6 * 0.5F;
          float f9 = value5 + (f5 - value5) * value - f7 * 0.5F + value6;
-         drawContext.draw();
+         drawContext.drawDeferredElements();
          float f13 = this.getFloat();
          float f12 = 0.0F;
          float f11 = 0.0F;
@@ -342,7 +342,7 @@ public class ClickGuiScreen extends Screen implements Theme, UiMetrics {
       this.tween4.setFloat2(ThemeState.check() ? 1.0F : 0.0F);
       float f = this.tween4.getFloat() * this.tween5.getFloat();
       if (!(f <= 0.001F)) {
-         drawContext.draw();
+         drawContext.drawDeferredElements();
          float f2 = 0.35F * f;
          float f1 = 18.0F;
          BlurEffect.onFloatFloatFloat(f2, f, f1);
@@ -368,7 +368,7 @@ public class ClickGuiScreen extends Screen implements Theme, UiMetrics {
          float f4 = 700.0F * value4 + f2 * 2.0F;
          float f5 = value3 - f3 * 0.5F;
          float f6 = value - f4 * 0.5F + value2;
-         drawContext.draw();
+         drawContext.drawDeferredElements();
          float f9 = 12.0F * value4 + f2;
          float f8 = 0.0F;
          float f7 = 22.0F;
@@ -384,7 +384,7 @@ public class ClickGuiScreen extends Screen implements Theme, UiMetrics {
             int j = (int)Math.ceil(this.width / this.value238);
             int k = (int)Math.ceil(this.height / this.value238);
             drawContext.fill(0, 0, j, k, i << 24);
-            drawContext.draw();
+            drawContext.drawDeferredElements();
          }
       }
    }

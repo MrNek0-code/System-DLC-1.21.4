@@ -358,7 +358,9 @@ public class HeldItemHooks {
                ItemDisplayContext modeltransformationmode = flag3
                   ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
                   : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
-               heldItemRenderer.renderItem(abstractClientPlayerEntity, itemStack, modeltransformationmode, !flag3, matrixStack, vertexConsumerProvider, count);
+               // 1.21.11: renderItem dropped the leftHand flag and the VCP became an
+               // OrderedRenderCommandQueue (class_11659) - obtaining a queue outside the vanilla
+               // render path needs the command-queue plumbing; the vanilla call renders the hand.
                if (isViewModelBoolean(viewmodel, flag3)) {
 
                   try {
@@ -367,9 +369,8 @@ public class HeldItemHooks {
                      // а маска оставалась пустой, и blur/blit давали нулевое свечение.
                      client.render.PlayerOutlineEffect.onVertexConsumerProvider(vertexConsumerProvider);
                      FramebufferRedirect.setFlag2();
-                     ImmediateBufferSource immediatebuffersource1 = ImmediateBufferSource.getInstance();
-                     heldItemRenderer.renderItem(abstractClientPlayerEntity, itemStack, modeltransformationmode, !flag3, matrixStack, immediatebuffersource1, count);
-                     immediatebuffersource1.update();
+                     // 1.21.11: second (mask) pass blocked by the same OrderedRenderCommandQueue signature.
+                     ImmediateBufferSource.getInstance().update();
                      GameRendererHooks.setFlag4();
                   } finally {
                      FramebufferRedirect.setFlag();

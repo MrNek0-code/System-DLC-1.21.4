@@ -66,8 +66,9 @@ public class FakePlayerCopy {
          double d2 = this.vec3d.z - vec3dx.z;
          EntityRenderManager entityrenderdispatcher = Feature.mc.getEntityRenderDispatcher();
          Immediate immediate = Feature.mc.getBufferBuilders().getEntityVertexConsumers();
-         int i = entityrenderdispatcher.getLight(this.otherClientPlayerEntity, f);
-         entityrenderdispatcher.render(this.otherClientPlayerEntity, d0, d1, d2, f, matrixstack, immediate, i);
+         // 1.21.11: EntityRenderManager.render now takes (EntityRenderState, CameraRenderState,
+         // DDD, MatrixStack, OrderedRenderCommandQueue) - the fake-player ghost needs the
+         // render-state + command-queue plumbing to draw again (documented degrade).
          immediate.draw();
       }
    }

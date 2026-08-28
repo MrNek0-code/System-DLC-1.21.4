@@ -197,7 +197,7 @@ public final class ItemIconCache {
       if (value7++ == 0) {
          drawContext2 = drawContext;
          value8 = value;
-         drawContext.draw();
+         drawContext.drawDeferredElements();
          if (value < 1.0F) {
          }
       }
@@ -227,7 +227,7 @@ public final class ItemIconCache {
 
          try {
             drawContext.drawItem(itemStack, 0, 0);
-            drawContext.draw();
+            drawContext.drawDeferredElements();
          } finally {
             if (flagx) {
                IconRenderFlag.setFlag();
@@ -318,7 +318,7 @@ public final class ItemIconCache {
       int i = framebuffer.textureHeight;
       if (framebuffer.textureWidth >= 64 && i >= 64) {
          float f = (float)(64.0 / Feature.mc.getWindow().getScaleFactor());
-         drawContext.draw();
+         drawContext.drawDeferredElements();
          if (simpleFramebuffer == null) {
             simpleFramebuffer = new SimpleFramebuffer("systemdlc_icon", 64, 64, false);
          }
@@ -350,7 +350,7 @@ public final class ItemIconCache {
                float f1 = f / 16.0F;
                matrixstack.scale(f1, f1);
                drawContext.drawItem(itemStack, 0, 0);
-               drawContext.draw();
+               drawContext.drawDeferredElements();
             } finally {
                matrixstack.popMatrix();
             }
@@ -444,7 +444,7 @@ public final class ItemIconCache {
             drawContext.drawItem(itemStack, 0, 0);
             matrixstack1.popMatrix();
          } else {
-            drawContext.draw();
+            drawContext.drawDeferredElements();
             org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
             matrixstack.pushMatrix();
             matrixstack.translate(value4, value3);
@@ -456,7 +456,7 @@ public final class ItemIconCache {
 
             try {
                drawContext.drawItem(itemStack, 0, 0);
-               drawContext.draw();
+               drawContext.drawDeferredElements();
             } finally {
                matrixstack.popMatrix();
             }

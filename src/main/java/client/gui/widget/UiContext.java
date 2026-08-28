@@ -197,7 +197,7 @@ public final class UiContext implements UiMetrics {
          float f = this.getFloat();
          float f1 = this.getFloat2();
          this.uiInputHandler.onFloatFloat6(f1, f);
-         drawContext.draw();
+         drawContext.drawDeferredElements();
          this.render(drawContext, value, f1, f);
       }
    }

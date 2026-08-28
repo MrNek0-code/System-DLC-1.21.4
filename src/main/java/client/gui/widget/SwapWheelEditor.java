@@ -16,8 +16,6 @@ import client.setting.KeybindSetting;
 import client.util.EasingPresets;
 import client.util.Easings;
 import client.render.SystemDraw;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;

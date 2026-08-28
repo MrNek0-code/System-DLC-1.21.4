@@ -9,6 +9,7 @@ import client.module.CategoryType;
 import client.module.Feature;
 import client.module.client.HudModule;
 import client.module.client.Waypoints;
+import client.render.MatrixUtil;
 import client.render.SvgShader;
 import client.util.TextFormatUtil;
 import client.util.TimeFormat;
@@ -103,7 +104,7 @@ public class WaypointsHud extends HudPanel {
          CategoryType categorytype = categorytype4;
          SvgShader.onFloatIntMatrix4fFloatCategoryTypeFloatFloatFloat(value3, i, matrix4f2, f4, categorytype, f8, f2, f7);
       } else {
-         MatrixStack matrixstack = this.drawContext != null ? this.drawContext.getMatrices() : null;
+         org.joml.Matrix3x2fStack matrixstack = this.drawContext != null ? this.drawContext.getMatrices() : null;
          if (matrixstack == null) {
             CategoryType categorytype3 = CategoryType.WAYPOINT;
             int j = Theme.foreground();
@@ -116,7 +117,7 @@ public class WaypointsHud extends HudPanel {
             matrixstack.translate(f5, f6);
             matrixstack.rotate((float)Math.toRadians(f1));
             matrixstack.translate(-f5, -f6);
-            Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
+            Matrix4f matrix4f = MatrixUtil.toMatrix4f(matrixstack);
             CategoryType categorytype5 = CategoryType.WAYPOINT_ARROW;
             int k = Theme.foreground();
             float f12 = 12.0F;

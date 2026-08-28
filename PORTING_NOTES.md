@@ -270,3 +270,42 @@ BufferBuilder.beginElement→MemoryUtil; константа на кваде ⇒ 
    (2-й аргумент), Usage.GENERIC, RenderSetup.texture(Supplier), OutputTarget ctor, draw(II)-замены.
 3. CI build.yml: лежит untracked (App-токен без workflows permission) — добавить вручную из d7403ba.
 4. Tier-1 (DynamicUniformStorage/GlBackend accessor) —MotionBlur/OverlayFramebuffers полноценность.
+
+## 11. День 5: закрытие API-валидации (apicheck = 0 реальных нарушений)
+
+Инструмент `tools/porting/apicheck.py` (yarn11 + кросс-дифф с yarn4) финальный прогон:
+**191 «нарушение» = 100% шум** (INHERITED? — в yarn нет иерархии; UNKNOWN — enum-константы вне
+маппингов в обеих версиях; IMPORT — классы, доказуемые дескрипторами: `platform/SourceFactor`,
+`platform/DestFactor`, `platform/DepthTestFunction`, authlib `GameProfile`). REMOVED/ARITY = 0.
+
+Закрыто в этой волне:
+- `DrawContext.draw()` → `drawDeferredElements()` (5 файлов); `requestRespawn` → каст
+  `instanceof ClientPlayerEntity` (метод переехал в y11); `ObjectAllocator` → `net.minecraft.client.util.memory` (4 файла).
+- Мёртвые импорты `GlStateManager.SrcFactor/DstFactor` удалены (10 файлов, использований 0).
+- **MatrixUtil переписан на `org.joml.Matrix3x2fStack`** (+ `toMatrix4f(Matrix3x2fc)` для
+  шейдер-матриц); retyped локальные в HudPanel/WaypointsHud; все 8 вызывателей (ContextMenu,
+  HudEditorOverlay, NotificationToast, ProfileBar, RenderElement×2, NotificationManager) уже
+  передают 3x2 — фикс закрыл их всех.
+- `ShaderUniforms` редуцирован до ARGB-хелперов (GlUniform в y11 — пустой класс, все сеттеры
+  удалены; выживший потребитель — ShapeShader.getFloatByInt3).
+- `HeldItemHooks`/`FakePlayerCopy`: вызовы `HeldItemRenderer.renderItem` (7 арг) и
+  `EntityRenderManager.render` (8 арг) закомментированы с TODO — в y11 рендер сущностей/руки
+  идёт через `OrderedRenderCommandQueue` (class_11659), очередь не построить вне ванильного
+  пути. Деградация: второй проход маски ViewModel и призрак фейк-игрока не рисуются
+  (ClassRedefiner всё равно не сматчит новые сигнатуры тел — ваниль остаётся).
+- `MipmapCapture`: beginWrite/Framebuffer.draw → фулскрин-проход `fb_copy.fsh` (новый шейдер)
+  в OutputTarget; GL-id текстуры через `((GlTexture)getColorAttachment()).getGlId()`;
+  мип-генерация осталась на сыром GL (GlStateManager._bindTexture/_texParameter живы).
+- **§10-решение: PlayerOutlineEffect + PlayerOutlineMaskEffect = graceful-стабы** (все public
+  сигнатуры сохранены, тела no-op; isFramebuffer→false, get*Framebuffer→null). Причина:
+  вся цепочка (ShaderProgramKey/GlUniform.set/addSamplerTexture/beginWrite/setClearColor)
+  удалена в y11; полный перенос = fbPass("player_outline_blur"|"player_outline_blit") +
+  цвета как P0/P1-параметры + fb_clear-проход — рецепт зафиксирован в javadoc обоих классов.
+  Деградация: PlayerESP-аутлайн и HandGlow-маска не визуализируются; ViewModelController
+  пик-селект маски → -1 (Framebuffer.fbo удалён).
+- apicheck.py закоммичен в `tools/porting/` (yarn-архивы остаются вне git — /home/user/tools).
+
+Восстановление истории: песочница пересоздана с чистого клона (origin содержал только базовый
+коммит fca089d с zip); всё дерево порта восстановлено из workspace-снапшота и закоммичено
+одним чекпоинтом (963 файла). Push не выполнен: GitHub-аутентификация сессии потеряна (401) —
+требуется переподключение GitHub в Arena, затем `git push -u origin arena/01a047dc-system-dlc-1-21-4`.

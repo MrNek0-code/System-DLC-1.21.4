@@ -5,6 +5,7 @@ import client.module.Module;
 import client.setting.BooleanSetting;
 import client.setting.Setting;
 import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 
 public class AutoRespawn extends Module {
@@ -101,9 +102,10 @@ public class AutoRespawn extends Module {
             this.client().setScreen(null);
          }
 
+         // 1.21.11: requestRespawn moved from PlayerEntity to ClientPlayerEntity
          PlayerEntity playerentity = this.player();
-         if (playerentity != null) {
-            playerentity.requestRespawn();
+         if (playerentity instanceof ClientPlayerEntity clientplayerentity) {
+            clientplayerentity.requestRespawn();
          }
       } catch (Exception exception) {
       }

@@ -11,8 +11,6 @@ import client.setting.HotkeySetting;
 import client.util.InventoryActions;
 import client.util.SphereItems;
 import client.render.SystemDraw;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Optional;

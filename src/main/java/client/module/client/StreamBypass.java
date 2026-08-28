@@ -94,7 +94,7 @@ public class StreamBypass extends Module {
             flag = false;
 
             try {
-               drawContext.draw();
+               drawContext.drawDeferredElements();
             } catch (Throwable throwable) {
             }
          }

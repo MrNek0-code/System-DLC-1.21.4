@@ -126,7 +126,7 @@ public abstract class HudPanel extends RenderElement {
    }
 
    private void onMatrix4fFloatMatrixStackKeybindRowFloatFloatFloatFloat(
-      Matrix4f matrix4f2, float value, MatrixStack matrixStack, KeybindRow keybindRow, float value2, float value3, float value4, float value5
+      Matrix4f matrix4f2, float value, org.joml.Matrix3x2fStack matrixStack, KeybindRow keybindRow, float value2, float value3, float value4, float value5
    ) {
       float f = keybindRow.animation.getValue7();
       float f1 = 0.85F + 0.15F * value;
@@ -168,7 +168,7 @@ public abstract class HudPanel extends RenderElement {
       float f2 = value3 + 8.0F;
       float f3 = value2 + 100.0F;
       this.scrollAnimator.setFloat(f2);
-      MatrixStack matrixstack = this.drawContext != null ? this.drawContext.getMatrices() : null;
+      org.joml.Matrix3x2fStack matrixstack = this.drawContext != null ? this.drawContext.getMatrices() : null;
 
       for (KeybindRow keybindrow : (Iterable<KeybindRow>)(this.scrollAnimator.getCollection())) {
          float f4 = keybindrow.animation.getFloat();

@@ -14,8 +14,6 @@ import client.util.JumpWave;
 import client.util.StringParts;
 import client.render.SystemDraw;
 import client.render.SystemShader;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gl.SimpleFramebuffer;

@@ -11,8 +11,6 @@ import client.setting.ListSetting;
 import client.setting.Setting;
 import client.setting.SliderSetting;
 import client.util.MathUtil;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import java.util.List;
 import client.render.SystemShader;
 import net.minecraft.client.render.BufferBuilder;

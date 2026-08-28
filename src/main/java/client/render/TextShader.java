@@ -5,8 +5,6 @@ import client.data.GlyphKey;
 import client.data.VertexBatch;
 import client.util.MathUtil;
 import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;

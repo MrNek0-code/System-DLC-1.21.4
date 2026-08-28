@@ -137,7 +137,9 @@ public final class ViewModelController {
                int i = (int)Feature.mc.mouse.getX();
                int j = framebuffer.textureHeight - 1 - (int)Feature.mc.mouse.getY();
                if (i >= 0 && j >= 0 && i < framebuffer.textureWidth && j < framebuffer.textureHeight) {
-                  this.value = PixelReader.getIntByIntIntInt(framebuffer.fbo, i, j);
+                  // 1.21.11: Framebuffer.fbo is gone; the outline mask buffer returns null
+                  // while PlayerOutline is stubbed, so the view-model pick stays at -1.
+                  this.value = -1;
                   this.flag6 = this.check5();
                   this.flag7 = this.flag4;
                }

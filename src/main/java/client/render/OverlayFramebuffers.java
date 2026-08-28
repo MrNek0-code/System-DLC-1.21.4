@@ -5,8 +5,6 @@ import client.concurrent.ResourceManagerHooks;
 import client.module.Feature;
 import client.module.client.StreamBypass;
 import client.util.WindowUtil;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gl.Framebuffer;
@@ -149,7 +147,7 @@ public final class OverlayFramebuffers extends Feature {
 // 1.21.11: clear/beginWrite removed - the screen renders to the current target
                framebuffer = framebufferx;
                screen2.render(drawContext, count, count2, value);
-               drawContext.draw();
+               drawContext.drawDeferredElements();
             } catch (Throwable throwable1) {
             } finally {
                framebuffer = framebuffer1;
