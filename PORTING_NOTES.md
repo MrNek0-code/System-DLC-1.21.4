@@ -178,3 +178,27 @@ javadoc maven.fabricmc.net). Поэтому `DataComponentTypes.POTION_CONTENTS/
 - Trajectories: FillColor/EdgeColor/ViewDir/IsDome/GlobalAlpha + dome-геометрия → тот же паттерн.
 - ~30 program-format vsh/fsh в assets/minecraft/shaders/core — большинству соответствуют уже переписанные
   geometry-пути (rect/gradient/colorbox/huestrip/ring/svg/texture); остаток — sky/trajectories/motion_blur-смежные.
+
+## 8. Статус к концу дня 3 (после SkyShader)
+
+Шейдер-кластер закрыт по 1:1/деградации: Shape/Svg/RoundedTexture/Text(MSDF)/Trajectories/Sky.
+SkyShader: 5 программ (nebula/aurora/stars/plasma/neon) → GLSL330 в systemdlc/shaders/core,
+uniform'ы как вершинные атрибуты P0..P6 (VertexFormatElement.register id 10-16 GENERIC,
+BufferBuilder.beginElement→MemoryUtil; константа на кваде ⇒ интерполяция точная), vsh без матриц
+(NDC) ⇒ свап проекции не нужен. Осторожно: register(id,count|bytes,Type,Usage,index) — семантика
+2-го аргумента и наличие Usage.GENERIC не проверены компиляцией (флаг для offline ECJ).
+
+### Оставшийся хвост (следующая сессия)
+1. **7 Java-файлов кластера** (grep ShaderProgramKey|GlUniform|ShaderUniforms.|setShader):
+   AttackEffects, JumpCircles, TargetESP, BlurEffect, BoxGlowEffect, PlayerOutlineEffect,
+   PlayerOutlineMaskEffect — спрайты эффектов/блюр/аутлайн; паттерн тот же: атрибут-бейкинг
+   (как Sky) или geometry (как Trajectories), blur/outline — post_effect JSON.
+   Ассеты-кандидаты в assets/minecraft/shaders/core: attack_*, jump_*, box_glow_*, blur*,
+   player_outline_*, targetesp_glow, plasma_pinch, bloom_* (1.21.4-формат, ждут миграции/удаления).
+2. ShaderUniforms.java компилируется (ShaderProgram.getUniform жив, method_34582) — мёртвые
+   хелперы оставить.
+3. OverlayFramebuffers/MotionBlur Tier-1: DynamicUniformStorage.Uploadable + accessor-mixin на
+   GlBackend.commandEncoder / PostEffectProcessor passes.
+4. CI: `git checkout d7403ba -- .github/workflows/build.yml`.
+5. Offline ECJ compile (tools/porting/genstubs.py) — полная проверка сигнатур
+   (в т.ч. VertexFormatElement.register, Usage.GENERIC, RenderSetup.texture Supplier).

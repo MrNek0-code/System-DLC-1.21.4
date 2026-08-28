@@ -36,7 +36,7 @@ public class NoServerRotate extends Module {
                   EntityPosition playerposition = new EntityPosition(
                      playerposition1.comp_3148(), playerposition1.comp_3149(), this.client().player.getYaw(), this.client().player.getPitch()
                   );
-                  PacketEvent.onPacket(new PlayerPositionLookS2CPacket(i, playerposition, set));
+                  PacketEvent.onPacket(PlayerPositionLookS2CPacket.of(i, playerposition, set));
                }
             }
          }

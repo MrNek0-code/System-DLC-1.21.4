@@ -20,7 +20,6 @@ import client.module.visual.NoRender;
 import client.module.visual.Saturation;
 import client.util.ModuleDispatcher;
 import client.util.UnsafeAccess;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -64,7 +63,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
-import org.joml.Matrix4fStack;
 
 @HookClass(InGameHud.class)
 public class CrosshairTextures {
@@ -133,18 +131,12 @@ public class CrosshairTextures {
       if (gameoptions.getPerspective().isFirstPerson()) {
          if (Feature.mc.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR || check()) {
             if (inGameHud.getDebugHud().shouldShowDebugHud() && !Feature.mc.player.hasReducedDebugInfo() && !(Boolean)gameoptions.getReducedDebugInfo().getValue()) {
-               Camera camera1 = Feature.mc.gameRenderer.getCamera();
-               Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
-               matrix4fstack.pushMatrix();
-               matrix4fstack.mul(drawContext.getMatrices().peek().getPositionMatrix());
-               matrix4fstack.translate(drawContext.getScaledWindowWidth() / 2, drawContext.getScaledWindowHeight() / 2, 0.0F);
-               matrix4fstack.rotateX(-camera1.getPitch() * (float) (Math.PI / 180.0));
-               matrix4fstack.rotateY(camera1.getYaw() * (float) (Math.PI / 180.0));
-               matrix4fstack.scale(-1.0F, -1.0F, -1.0F);
-               matrix4fstack.popMatrix();
+               // 1.21.11: the global model-view stack is gone and this push/pop sequence drew
+               // nothing (decompiled no-op) - the debug-HUD branch renders no custom crosshair,
+               // matching the original behavior.
             } else {
                drawContext.drawGuiTexture(
-                  RenderLayer::getCrosshair, identifier, (drawContext.getScaledWindowWidth() - 15) / 2, (drawContext.getScaledWindowHeight() - 15) / 2, 15, 15
+                  RenderPipelines.CROSSHAIR, identifier, (drawContext.getScaledWindowWidth() - 15) / 2, (drawContext.getScaledWindowHeight() - 15) / 2, 15, 15
                );
                if (Feature.mc.options.getAttackIndicator().getValue() == AttackIndicator.CROSSHAIR) {
                   NoRender norender = (NoRender)unsafeAccess2.getModule2();
@@ -179,11 +171,11 @@ public class CrosshairTextures {
                   int i = drawContext.getScaledWindowHeight() / 2 - 7 + 16;
                   int j = drawContext.getScaledWindowWidth() / 2 - 8;
                   if (flag) {
-                     drawContext.drawGuiTexture(RenderLayer::getCrosshair, identifier2, j, i, 16, 16);
+                     drawContext.drawGuiTexture(RenderPipelines.CROSSHAIR, identifier2, j, i, 16, 16);
                   } else if (f < 1.0F) {
                      int k = (int)(f * 17.0F);
-                     drawContext.drawGuiTexture(RenderLayer::getCrosshair, identifier3, j, i, 16, 4);
-                     drawContext.drawGuiTexture(RenderLayer::getCrosshair, identifier4, 16, 4, 0, 0, j, i, k, 4);
+                     drawContext.drawGuiTexture(RenderPipelines.CROSSHAIR, identifier3, j, i, 16, 4);
+                     drawContext.drawGuiTexture(RenderPipelines.CROSSHAIR, identifier4, 16, 4, 0, 0, j, i, k, 4);
                   }
                }
             }
