@@ -3,38 +3,19 @@ package client.render;
 import client.data.FloatParser;
 import client.data.SvgPath;
 import client.module.CategoryType;
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Path2D.Float;
-import java.nio.FloatBuffer;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
-import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
 import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL20;
-import org.lwjgl.system.MemoryUtil;
 
 public class SvgShader {
    private static final int value = 256;
    private static final float value2 = 0.12F;
    private static final float value3 = 1.0F;
-   private static final ShaderProgramKey shaderProgramKey = ShaderCache.getShaderProgramKeyByStringVertexFormatDefines(
-      "svg", VertexFormats.POSITION_TEXTURE, Defines.EMPTY
-   );
+   // 1.21.11 port: svg.fsh replaced by geometry (SystemShapes.svgIcon).
    private static final Map<CategoryType, SvgPath> map = new EnumMap<>(CategoryType.class);
-   private static final FloatBuffer floatBuffer = MemoryUtil.memAllocFloat(1024);
-   private static int value4 = -1;
-   private static int value5 = -1;
-   private static SvgPath svgPath = null;
-   private static int value6 = -1;
    private static int value7;
    private static int value8;
    private static int value9;
@@ -82,57 +63,36 @@ public class SvgShader {
    }
 
    private static void update2() {
-      if (value8 != 0) {
-
-         try {
-            ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
-            if (shaderprogram != null) {
-               CategoryType categorytype = categoryType;
-               float f3 = categorytype.getHeight();
-               float f2 = categorytype.getWidth();
-               float f1 = 0.0F;
-               float f = 0.0F;
-               String s = "ViewBox";
-               ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(f3, f1, shaderprogram, s, f2, f);
-               float f4 = value12;
-               String s1 = "PaddingSvg";
-               ShaderUniforms.onFloatShaderProgramString(f4, shaderprogram, s1);
-               float f5 = categorytype.getStrokeWidth();
-               String s2 = "StrokeWidth";
-               ShaderUniforms.onFloatShaderProgramString(f5, shaderprogram, s2);
-               float f13 = ShaderUniforms.getFloatByInt4(value10);
-               float f14 = ShaderUniforms.getFloatByInt(value10);
-               float f9 = ShaderUniforms.getFloatByInt3(value10);
-               float f8 = ShaderUniforms.getFloatByInt2(value10);
-               float f7 = f14;
-               float f6 = f13;
-               String s3 = "Color";
-               ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(f9, f7, shaderprogram, s3, f8, f6);
-               float f10 = value11;
-               String s4 = "GlobalAlpha";
-               ShaderUniforms.onFloatShaderProgramString(f10, shaderprogram, s4);
-               float f11 = categorytype.isFilled() ? 1.0F : 0.0F;
-               String s5 = "Filled";
-               ShaderUniforms.onFloatShaderProgramString(f11, shaderprogram, s5);
-               float f12 = svgPath2.count();
-               String s6 = "SegmentCount";
-               ShaderUniforms.onFloatShaderProgramString(f12, shaderprogram, s6);
-               SvgPath svgpath = svgPath2;
-               onSvgPathShaderProgram(svgpath, shaderprogram);
-               BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-
-               for (int b0 = 0; b0 < value9; b0 += 5) {
-                  bufferbuilder.vertex(floatArray[b0], floatArray[b0 + 1], floatArray[b0 + 2]).texture(floatArray[b0 + 3], floatArray[b0 + 4]);
-               }
-
-               SystemDraw.drawColored(bufferbuilder, true);
-               return;
-            }
-         } finally {
-            value8 = 0;
-            value9 = 0;
-         }
+      if (value8 != 0 && value9 >= 20 && svgPath2 != null && categoryType != null) {
+         // captured padded quad corners: (0,0) (0,1) (1,1) (1,0) in uv order, already transformed
+         float qx = floatArray[0];
+         float qy = floatArray[1];
+         float qw = floatArray[10] - qx;
+         float qh = floatArray[6] - qy;
+         float vbW = categoryType.getWidth();
+         float vbH = categoryType.getHeight();
+         float scale = qw / Math.max(vbW, 1.0E-4F);
+         float padSvg = categoryType.getStrokeWidth() * 0.5F + 1.0F / Math.max(scale, 1.0E-4F);
+         SystemShapes.svgIcon(
+            new org.joml.Matrix4f(),
+            svgPath2.segments(),
+            svgPath2.count(),
+            vbW,
+            vbH,
+            padSvg,
+            categoryType.getStrokeWidth(),
+            categoryType.isFilled(),
+            value10,
+            value11,
+            qx,
+            qy,
+            qw,
+            qh
+         );
       }
+
+      value8 = 0;
+      value9 = 0;
    }
 
    public static void update3() {
@@ -206,73 +166,27 @@ public class SvgShader {
       float f2 = Math.min(value3 / f, value5 / f1);
       float f3 = f * f2;
       float f4 = f1 * f2;
-      float f5 = value4 + (value3 - f3) * 0.5F;
-      float f6 = value + (value5 - f4) * 0.5F;
       float f7 = f3 / f;
       float f8 = categoryType.getStrokeWidth() * 0.5F + 1.0F / Math.max(f7, 1.0E-4F);
       float f9 = f8 * f7;
-      float f10 = f5 - f9;
-      float f11 = f6 - f9;
-      float f12 = f3 + f9 * 2.0F;
-      float f13 = f4 + f9 * 2.0F;
-
-      try {
-         ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
-         if (shaderprogram != null) {
-            float f15 = 0.0F;
-            float f14 = 0.0F;
-            String s = "ViewBox";
-            ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(f1, f15, shaderprogram, s, f, f14);
-            String s1 = "PaddingSvg";
-            ShaderUniforms.onFloatShaderProgramString(f8, shaderprogram, s1);
-            float f16 = categoryType.getStrokeWidth();
-            String s2 = "StrokeWidth";
-            ShaderUniforms.onFloatShaderProgramString(f16, shaderprogram, s2);
-            float f23 = ShaderUniforms.getFloatByInt4(count2);
-            float f24 = ShaderUniforms.getFloatByInt(count2);
-            float f20 = ShaderUniforms.getFloatByInt3(count2);
-            float f19 = ShaderUniforms.getFloatByInt2(count2);
-            float f18 = f24;
-            float f17 = f23;
-            String s3 = "Color";
-            ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(f20, f18, shaderprogram, s3, f19, f17);
-            String s4 = "GlobalAlpha";
-            ShaderUniforms.onFloatShaderProgramString(value2, shaderprogram, s4);
-            float f21 = categoryType.isFilled() ? 1.0F : 0.0F;
-            String s5 = "Filled";
-            ShaderUniforms.onFloatShaderProgramString(f21, shaderprogram, s5);
-            float f22 = svgPath.count();
-            String s6 = "SegmentCount";
-            ShaderUniforms.onFloatShaderProgramString(f22, shaderprogram, s6);
-            onSvgPathShaderProgram(svgPath, shaderprogram);
-            BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            bufferbuilder.vertex(matrix4f, f10, f11, 0.0F).texture(0.0F, 0.0F);
-            bufferbuilder.vertex(matrix4f, f10, f11 + f13, 0.0F).texture(0.0F, 1.0F);
-            bufferbuilder.vertex(matrix4f, f10 + f12, f11 + f13, 0.0F).texture(1.0F, 1.0F);
-            bufferbuilder.vertex(matrix4f, f10 + f12, f11, 0.0F).texture(1.0F, 0.0F);
-            SystemDraw.drawColored(bufferbuilder, true);
-            return;
-         }
-      } finally {
-      }
-   }
-
-   private static void onFloatArrayIntShaderProgram(float[] valueArray, int count, ShaderProgram shaderProgram) {
-      int i = shaderProgram.getGlRef();
-      if (i != value4) {
-         value5 = GL20.glGetUniformLocation(i, "Segments");
-         value4 = i;
-      }
-
-      if (value5 >= 0) {
-         floatBuffer.clear();
-         floatBuffer.put(valueArray, 0, count * 4);
-         floatBuffer.flip();
-         GlStateManager._glUseProgram(i);
-         GL20.glUniform4fv(value5, floatBuffer);
-         svgPath = null;
-         value6 = -1;
-      }
+      float f5 = value4 + (value3 - f3) * 0.5F;
+      float f6 = value + (value5 - f4) * 0.5F;
+      SystemShapes.svgIcon(
+         matrix4f,
+         svgPath.segments(),
+         svgPath.count(),
+         f,
+         f1,
+         f8,
+         categoryType.getStrokeWidth(),
+         categoryType.isFilled(),
+         count2,
+         value2,
+         f5 - f9,
+         f6 - f9,
+         f3 + f9 * 2.0F,
+         f4 + f9 * 2.0F
+      );
    }
 
    public static void onFloatFloatMatrix4fFloatFloatArrayIntFloatFloatFloatFloatFloatInt(
@@ -280,57 +194,32 @@ public class SvgShader {
    ) {
       if (count > 0 && !(value6 <= 0.0F) && !(value <= 0.0F)) {
          update2();
-         float f = Math.min(value4 / value6, value2 / value);
-         float f1 = value6 * f;
-         float f2 = value * f;
-         float f3 = value3 + (value4 - f1) * 0.5F;
-         float f4 = value8 + (value2 - f2) * 0.5F;
-         float f5 = f1 / value6;
+         float vbW = value6;
+         float vbH = value;
+         float f = Math.min(value4 / vbW, value2 / vbH);
+         float f1 = vbW * f;
+         float f2 = vbH * f;
+         float f5 = f1 / vbW;
          float f6 = value5 * 0.5F + 1.0F / Math.max(f5, 1.0E-4F);
          float f7 = f6 * f5;
-         float f8 = f3 - f7;
-         float f9 = f4 - f7;
-         float f10 = f1 + f7 * 2.0F;
-         float f11 = f2 + f7 * 2.0F;
-
-         try {
-            ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
-            if (shaderprogram != null) {
-               float f13 = 0.0F;
-               float f12 = 0.0F;
-               String s = "ViewBox";
-               ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(value, f13, shaderprogram, s, value6, f12);
-               String s1 = "PaddingSvg";
-               ShaderUniforms.onFloatShaderProgramString(f6, shaderprogram, s1);
-               String s2 = "StrokeWidth";
-               ShaderUniforms.onFloatShaderProgramString(value5, shaderprogram, s2);
-               float f20 = ShaderUniforms.getFloatByInt4(count2);
-               float f21 = ShaderUniforms.getFloatByInt(count2);
-               float f17 = ShaderUniforms.getFloatByInt3(count2);
-               float f16 = ShaderUniforms.getFloatByInt2(count2);
-               float f15 = f21;
-               float f14 = f20;
-               String s3 = "Color";
-               ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(f17, f15, shaderprogram, s3, f16, f14);
-               String s4 = "GlobalAlpha";
-               ShaderUniforms.onFloatShaderProgramString(value7, shaderprogram, s4);
-               float f18 = 0.0F;
-               String s5 = "Filled";
-               ShaderUniforms.onFloatShaderProgramString(f18, shaderprogram, s5);
-               float f19 = count;
-               String s6 = "SegmentCount";
-               ShaderUniforms.onFloatShaderProgramString(f19, shaderprogram, s6);
-               onFloatArrayIntShaderProgram(valueArray, count, shaderprogram);
-               BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-               bufferbuilder.vertex(matrix4f, f8, f9, 0.0F).texture(0.0F, 0.0F);
-               bufferbuilder.vertex(matrix4f, f8, f9 + f11, 0.0F).texture(0.0F, 1.0F);
-               bufferbuilder.vertex(matrix4f, f8 + f10, f9 + f11, 0.0F).texture(1.0F, 1.0F);
-               bufferbuilder.vertex(matrix4f, f8 + f10, f9, 0.0F).texture(1.0F, 0.0F);
-               SystemDraw.drawColored(bufferbuilder, true);
-               return;
-            }
-         } finally {
-         }
+         float f3 = value3 + (value4 - f1) * 0.5F;
+         float f4 = value8 + (value2 - f2) * 0.5F;
+         SystemShapes.svgIcon(
+            matrix4f,
+            valueArray,
+            count,
+            vbW,
+            vbH,
+            f6,
+            value5,
+            false,
+            count2,
+            value7,
+            f3 - f7,
+            f4 - f7,
+            f1 + f7 * 2.0F,
+            f2 + f7 * 2.0F
+         );
       }
    }
 
@@ -376,26 +265,6 @@ public class SvgShader {
 
    public static void onFloatCategoryTypeIntMatrix4fFloatFloatFloat(float value, CategoryType categoryType, int count, Matrix4f matrix4f, float value2, float value3, float value4) {
       onFloatIntMatrix4fFloatCategoryTypeFloatFloatFloat(value2, count, matrix4f, value, categoryType, value3, value4, value3);
-   }
-
-   private static void onSvgPathShaderProgram(SvgPath svgPath2, ShaderProgram shaderProgram) {
-      int i = shaderProgram.getGlRef();
-      if (i != value4) {
-         value5 = GL20.glGetUniformLocation(i, "Segments");
-         value4 = i;
-      }
-
-      if (value5 >= 0) {
-         if (svgPath2 != svgPath || i != value6) {
-            floatBuffer.clear();
-            floatBuffer.put(svgPath2.segments(), 0, svgPath2.count() * 4);
-            floatBuffer.flip();
-            GlStateManager._glUseProgram(i);
-            GL20.glUniform4fv(value5, floatBuffer);
-            svgPath = svgPath2;
-            value6 = i;
-         }
-      }
    }
 
    public static void update4() {
