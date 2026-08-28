@@ -112,13 +112,9 @@ public class TextFieldAccess {
    @Hook(
       method = "method_48579",
       desc = "(Lnet/minecraft/class_332;IIF)V",
-      target = net.minecraft.client.gui.widget.ClickableWidget.class,
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isTextFieldWidgetDrawContextIntIntFloat(net.minecraft.client.gui.widget.ClickableWidget clickableWidget, DrawContext drawContext, int count, int count2, float value) {
-      if (!(clickableWidget instanceof TextFieldWidget textFieldWidget)) {
-         return true;
-      }
+   public static boolean isTextFieldWidgetDrawContextIntIntFloat(TextFieldWidget textFieldWidget, DrawContext drawContext, int count, int count2, float value) {
 
       Enhancer enhancer = (Enhancer)unsafeAccess.getModule2();
       if (enhancer == null || !enhancer.check7()) {

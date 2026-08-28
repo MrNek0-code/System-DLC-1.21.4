@@ -309,3 +309,52 @@ BufferBuilder.beginElement→MemoryUtil; константа на кваде ⇒ 
 коммит fca089d с zip); всё дерево порта восстановлено из workspace-снапшота и закоммичено
 одним чекпоинтом (963 файла). Push не выполнен: GitHub-аутентификация сессии потеряна (401) —
 требуется переподключение GitHub в Arena, затем `git push -u origin arena/01a047dc-system-dlc-1-21-4`.
+
+## 12. День 6: массовый ретаргет хуков + PlayerOutline реализован (glow-захват)
+
+### hookcheck.py + семантика биндинга
+`tools/porting/hookcheck.py` — валидатор @Hook по intermediary-ID (свой загрузчик: id-индекс,
+$-иннер-классы, кросс-дифф y4). Семантика фреймворка доказана по ClassRedefiner:
+биндинг = `getDeclaredMethods(целевой класс)` имя+desc; несовпало → IllegalArgumentException →
+**молчаливый пропуск хука** (фича тихо умирает, краша нет).
+
+**Итог прогона: LIVE=111/142, DESC-MISMATCH=0.** MOVED=12 = ложные (subset-гэп: ChatScreen/
+ClientPlayerEntity/ClientPlayNetworkHandler/ReloadableResourceManagerImpl/TextFieldWidget
+в рантайме САМИ объявляют override — биндинг по runtime-классу, а не по subset-файлу;
+исторически подтверждено по yarn-javadoc ChatScreen.mouseClicked/render). REMOVED=7 — реальные
+трупы (см. dead_hooks_1.21.11.md): 3954, 1235, 3054, 62207×2, 22977, 1249.
+
+### Ключевые ретаргеты (revived фичи)
+- **WorldRenderer.render 22710** (7→10 парам.) — оживил весь TAIL-пайплайн: MotionBlur/Bloom/
+  Saturation/ESP-пост/MipmapCapture/ThemeModule/ModuleDispatcher.render3; два старых 62214-хука
+  → 22710 HEAD/TAIL (RotationBuffer, dispatcher render/render4/render5, OverlayFramebuffers);
+  MatrixStack пересобирается `new MatrixStack(); multiply(camera.getRotation())`.
+- Entity-пасс: 62207-dispatcher-хуки → **72916 pushEntityRenders** HEAD/TAIL (render2/render6).
+- renderLayer 3251×2 → **72157 renderBlockLayers(Matrix4fc;DDD)** — ChunkAnimator жив.
+- Sky 62302/62305/62306/62307, облака 62204, world border 62322 — новые desc.
+- **FogRenderer.applyFog 3211** — Fog→Vector4f (NoFog = 1e9-дистанции, CustomFog клампит x/y;
+  layout векторной формы не документирован Mojang — помечено experimental).
+- GameRenderer 3172×2, InGameOverlay 23070, HeldItemRenderer 3228 (VCP→queue; вторые
+  mask-проходы выпилены с рецептом в комментарии), EquipmentRenderer 64078, armor 65614,
+  NameTagVisibility 3926, ChatHud 1805 (ChatHud.Backend), NameTagRenderer 22942/27521 (void).
+- Чат-инпут: 25402→(MouseInput;Z)Z, 25404→(KeyInput)Z, 1457→(J;CharInput)V (asString, модификаторы
+  теряются); SafeLeave 47632→MinecraftClient.disconnect 18096(Screen;ZZ).
+- Тряпка-возвраты после ложных MOVED: TargetAnimation×5/NetworkHandler 11120/ResourceManager
+  14486+14488/TextFieldAccess 48579 — оставлены на родных runtime-override целях.
+
+### PlayerOutlineMaskEffect — ПОЛНАЯ реализация (§10 закрыт)
+Захват маски больше не свой FB-редирект, а **ванильная glow-система** (жива в y11):
+- 22710 HEAD: `startCapture` — целевые игроки (предикат 1:1: !=self, alive, !removed, !spectator,
+  first-person skip, friend→check5, isPlayerEntity4) получают `setGlowing(true)`; ваниль сама
+  пишет их в `WorldRenderer.entityOutlineFramebuffer` (field_53080, рефлексия по
+  intermediary+named). 22710 TAIL: `endCapture` — восстановление флагов.
+- `canDrawEntityOutlines` 3270 REPLACE → true при захвате (маршрутизация не зависит от
+  видео-опции); `drawEntityOutlinesFramebuffer` 3254 CANCELLABLE → false при захвате
+  (ванильный сплошной блит подавлен).
+- Пост-цепочка (в 22710 TAIL, как в 1.21.4): mask → blur H (полразрешения, OutputTarget A) →
+  blur V (B) → blit в main; `player_outline_blur.fsh` (2 параметра) и `player_outline_blit.fsh`
+  (5 параметров = 17 бывших uniform'ов: OutlineColor/Top/Fill/(Intensity,FillAlpha,Time,Flame)/
+  GradientSpeed) мигрированы на GLSL330 sprite-конвенцию.
+- Деградация: одна маска на кадр — друзья светятся основным цветом (отдельный «цвет друзей»
+  требует второго захвата); глубина маски = ванильная (без copyDepthFrom — glow сквозь стены).
+PlayerOutlineEffect (HandGlow) остаётся стабом — маска руки требует OrderedRenderCommandQueue.

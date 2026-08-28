@@ -1,19 +1,29 @@
-#version 150
+#version 330
+
+// 1.21.11 port: 17 uniform floats ride as per-vertex params.
+// P0 = OutlineColor, P1 = OutlineColorTop, P2 = FillColor,
+// P3 = (Intensity, FillAlpha, Time, FlameStrength), P4 = (GradientSpeed, 0, 0, 0).
+
+in vec2 vUv;
+in vec4 vP0;
+in vec4 vP1;
+in vec4 vP2;
+in vec4 vP3;
+in vec4 vP4;
 
 uniform sampler2D BlurSampler;
 uniform sampler2D MaskSampler;
-uniform vec4 OutlineColor;
-uniform vec4 OutlineColorTop;
-uniform vec4 FillColor;
-uniform float Intensity;
-uniform float FillAlpha;
-uniform float Time;
-uniform float FlameStrength;
-uniform float GradientSpeed;
-
-in vec2 texCoord;
 
 out vec4 fragColor;
+
+#define OutlineColor    (vP0)
+#define OutlineColorTop (vP1)
+#define FillColor       (vP2)
+#define Intensity       (vP3.x)
+#define FillAlpha       (vP3.y)
+#define Time            (vP3.z)
+#define FlameStrength   (vP3.w)
+#define GradientSpeed   (vP4.x)
 
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -44,11 +54,11 @@ float fbm(vec2 p) {
 }
 
 void main() {
-    vec2 sampleCoord = texCoord;
+    vec2 sampleCoord = vUv;
     float flicker = 1.0;
 
     if (FlameStrength > 0.001) {
-        vec2 flameCoord = texCoord * 4.0;
+        vec2 flameCoord = vUv * 4.0;
         flameCoord.y -= Time * 0.9;
         float distortion = (fbm(flameCoord) - 0.5) * FlameStrength * 0.02;
         sampleCoord += vec2(distortion * 0.6, distortion * 1.5);
@@ -56,7 +66,7 @@ void main() {
     }
 
     float blur = texture(BlurSampler, sampleCoord).a * flicker;
-    float mask = texture(MaskSampler, texCoord).a;
+    float mask = texture(MaskSampler, vUv).a;
 
     float inside = FlameStrength > 0.001
         ? smoothstep(0.55, 0.95, mask)
@@ -79,9 +89,9 @@ void main() {
         }
         float wobble = 0.0;
         if (FlameStrength > 0.001) {
-            wobble = (fbm(vec2(texCoord.x * 3.0, Time * 0.7)) - 0.5) * FlameStrength * 0.25;
+            wobble = (fbm(vec2(vUv.x * 3.0, Time * 0.7)) - 0.5) * FlameStrength * 0.25;
         }
-        float t = clamp(texCoord.y + offset + wobble, 0.0, 1.0);
+        float t = clamp(vUv.y + offset + wobble, 0.0, 1.0);
         t = smoothstep(0.0, 1.0, t);
         outlineColor = mix(OutlineColor, OutlineColorTop, t);
     }

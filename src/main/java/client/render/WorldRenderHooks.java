@@ -114,7 +114,27 @@ public class WorldRenderHooks {
    )
    public static boolean isWorldRenderer(WorldRenderer worldRenderer) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
-      return norender == null || !norender.check14();
+      if (norender != null && norender.check14()) {
+         return false;
+      } else {
+         // while the ESP outline capture is active our own chain (player_outline blur/blit
+         // at the render TAIL) composites the outline - suppress the vanilla blit
+         return !PlayerOutlineMaskEffect.isCapturing();
+      }
+   }
+
+   @Hook(
+      method = "method_3270",
+      desc = "()Z",
+      getInjectPoint = InjectPoint.REPLACE
+   )
+   public static boolean isWorldRenderer2(WorldRenderer worldRenderer) {
+      if (PlayerOutlineMaskEffect.isCapturing()) {
+         return true;
+      } else {
+         Boolean boolean1 = (Boolean)HandleInvoker.getObjectByObjectArray2(worldRenderer);
+         return boolean1 == null ? true : boolean1;
+      }
    }
 
    private static boolean check() {
@@ -181,6 +201,11 @@ public class WorldRenderHooks {
    public static void onWorldRendererObjectAllocatorRenderTickCounterBooleanCameraGameRendererMatrix4fMatrix4f(
       WorldRenderer worldRenderer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter, boolean flag, Camera camera, Matrix4f matrix4f, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean flag2
    ) {
+      try {
+         PlayerOutlineMaskEffect.endCapture();
+      } catch (Throwable throwable6) {
+      }
+
       if (MotionBlur.check3()) {
          try {
             MotionBlur.onFramebuffer(MinecraftClient.getInstance().getFramebuffer());
@@ -552,6 +577,11 @@ public class WorldRenderHooks {
    public static void onWorldRendererObjectAllocatorRenderTickCounterBooleanCameraGameRendererMatrix4fMatrix4f2(
       WorldRenderer worldRenderer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter, boolean flag, Camera camera, Matrix4f matrix4f, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean flag2
    ) {
+      try {
+         PlayerOutlineMaskEffect.startCapture(MinecraftClient.getInstance());
+      } catch (Throwable throwable3) {
+      }
+
       try {
          Saturation.setObjectAllocator(objectAllocator);
          Bloom.setObjectAllocator(objectAllocator);

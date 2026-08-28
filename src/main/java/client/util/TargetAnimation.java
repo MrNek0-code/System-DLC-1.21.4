@@ -56,15 +56,11 @@ public class TargetAnimation {
    }
 
    @Hook(
-      target = net.minecraft.entity.Entity.class,
       method = "method_5773",
       desc = "()V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onClientPlayerEntity2(net.minecraft.entity.Entity entity) {
-      if (!(entity instanceof ClientPlayerEntity clientPlayerEntity)) {
-         return;
-      }
+   public static void onClientPlayerEntity2(ClientPlayerEntity clientPlayerEntity) {
 
       if (flag) {
          clientPlayerEntity.lastRenderYaw = value3;
@@ -75,15 +71,12 @@ public class TargetAnimation {
    }
 
    @Hook(
-      target = net.minecraft.entity.LivingEntity.class,
+      target = ClientPlayerEntity.class,
       method = "method_6007",
       desc = "()V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void setClientPlayerEntity(net.minecraft.entity.LivingEntity livingEntity) {
-      if (!(livingEntity instanceof ClientPlayerEntity clientPlayerEntity)) {
-         return;
-      }
+   public static void setClientPlayerEntity(ClientPlayerEntity clientPlayerEntity) {
 
       if (clientPlayerEntity == Feature.mc.player) {
          flag3 = false;
@@ -120,10 +113,7 @@ public class TargetAnimation {
       desc = "()V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onClientPlayerEntity3(net.minecraft.entity.Entity entity) {
-      if (!(entity instanceof ClientPlayerEntity clientPlayerEntity)) {
-         return;
-      }
+   public static void onClientPlayerEntity3(ClientPlayerEntity clientPlayerEntity) {
 
       if (flag) {
          clientPlayerEntity.setYaw(value);
@@ -137,10 +127,7 @@ public class TargetAnimation {
       desc = "()V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void setClientPlayerEntity2(net.minecraft.entity.LivingEntity livingEntity) {
-      if (!(livingEntity instanceof ClientPlayerEntity clientPlayerEntity)) {
-         return;
-      }
+   public static void setClientPlayerEntity2(ClientPlayerEntity clientPlayerEntity) {
 
       if (clientPlayerEntity == Feature.mc.player) {
          flag2 = false;
@@ -176,15 +163,11 @@ public class TargetAnimation {
    }
 
    @Hook(
-      target = net.minecraft.entity.Entity.class,
       method = "method_5773",
       desc = "()V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void setClientPlayerEntity3(net.minecraft.entity.Entity entity) {
-      if (!(entity instanceof ClientPlayerEntity clientPlayerEntity)) {
-         return;
-      }
+   public static void setClientPlayerEntity3(ClientPlayerEntity clientPlayerEntity) {
 
       animatedFloat = null;
       flag = false;
@@ -210,10 +193,7 @@ public class TargetAnimation {
       desc = "()Z",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isClientPlayerEntity(net.minecraft.entity.LivingEntity livingEntity) {
-      if (!(livingEntity instanceof ClientPlayerEntity clientPlayerEntity)) {
-         return true;
-      }
+   public static boolean isClientPlayerEntity(ClientPlayerEntity clientPlayerEntity) {
 
       return !flag2 || !flag3 || clientPlayerEntity != Feature.mc.player;
    }

@@ -70,25 +70,23 @@ public class ResourceManagerHooks {
    @Hook(
       method = "method_14486",
       desc = "(Lnet/minecraft/class_2960;)Ljava/util/Optional;",
-      target = net.minecraft.resource.ResourceFactory.class,
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static Optional getOptionalByResourceFactoryIdentifier(net.minecraft.resource.ResourceFactory resourceFactory, Identifier identifier) {
+   public static Optional getOptionalByReloadableResourceManagerImplIdentifier(ReloadableResourceManagerImpl reloadableResourceManagerImpl, Identifier identifier) {
       if (flag && !PanicModule.isFlag() && map.containsKey(identifier.getPath())) {
          return Optional.of(map.get(identifier.getPath()).getResource());
       } else {
-         return HandleInvoker.getObjectByObjectArray2(resourceFactory, identifier);
+         return HandleInvoker.getObjectByObjectArray2(reloadableResourceManagerImpl, identifier);
       }
    }
 
    @Hook(
       method = "method_14488",
       desc = "(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map;",
-      target = net.minecraft.resource.ResourceManager.class,
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static Map getMapByResourceManagerStringPredicate(net.minecraft.resource.ResourceManager resourceManager, String text, Predicate predicate) {
-      LinkedHashMap linkedhashmap = new LinkedHashMap((Map)HandleInvoker.getObjectByObjectArray2(resourceManager, text, predicate));
+   public static Map getMapByReloadableResourceManagerImplStringPredicate(ReloadableResourceManagerImpl reloadableResourceManagerImpl, String text, Predicate predicate) {
+      LinkedHashMap linkedhashmap = new LinkedHashMap((Map)HandleInvoker.getObjectByObjectArray2(reloadableResourceManagerImpl, text, predicate));
       if (flag && !PanicModule.isFlag()) {
          for (Entry entry : map.entrySet()) {
             String s = (String)entry.getKey();
