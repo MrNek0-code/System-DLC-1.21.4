@@ -105,21 +105,21 @@ public class FreeCamEntity extends Entity {
       }
    }
 
-   protected void readCustomDataFromNbt(NbtCompound nbtCompound) {
+   protected void readCustomData(NbtCompound nbtCompound) {
    }
 
    public boolean shouldRender(double value) {
       return false;
    }
 
-   protected void writeCustomDataToNbt(NbtCompound nbtCompound) {
+   protected void writeCustomData(NbtCompound nbtCompound) {
    }
 
    public boolean isInvisible() {
       return true;
    }
 
-   public boolean canMoveVoluntarily() {
+   public boolean canActVoluntarily() {
       return false;
    }
 

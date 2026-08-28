@@ -526,7 +526,7 @@ public final class HudEditorOverlay extends Widget {
          float f2 = (1.0F - f) * -6.0F;
          float f3 = this.value235 + this.value237 / 2.0F;
          float f4 = this.value236 + this.value238 / 2.0F;
-         MatrixStack matrixstack = drawContext.getMatrices();
+         org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
          Matrix4f matrix4f = MatrixUtil.getMatrix4fByFloatFloatFloatFloatMatrixStack(f1, f3, f2, f4, matrixstack);
          ScrollOffset.onFloatFloat(0.0F, UiContext.getInstance().getValue238());
 
@@ -535,7 +535,7 @@ public final class HudEditorOverlay extends Widget {
             this.onFloatFloatFloatMatrix4f(f5, value2, value, matrix4f);
          } finally {
             ScrollOffset.setFlag();
-            matrixstack.pop();
+            matrixstack.popMatrix();
          }
       }
    }

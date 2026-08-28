@@ -311,7 +311,7 @@ public class ResourceFinderPanel extends OverlayPanel<String, ItemSlotEntry> {
             MinecraftClient minecraftclient = MinecraftClient.getInstance();
             if (minecraftclient.world != null) {
                try {
-                  NbtCompound nbtcompound = StringNbtReader.parse(s);
+                  NbtCompound nbtcompound = StringNbtReader.readCompound(s);
                   itemSlotEntry.itemStack = ItemStack.fromNbtOrEmpty(minecraftclient.world.getRegistryManager(), nbtcompound);
                } catch (Throwable throwable) {
                }

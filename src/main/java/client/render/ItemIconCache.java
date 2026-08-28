@@ -159,12 +159,12 @@ public final class ItemIconCache {
                MatrixStack matrixstack = matrixStack;
                matrixstack.loadIdentity();
                matrixstack.peek().getPositionMatrix().set(matrix4f);
-               matrixstack.translate(value3 + value / 2.0F, value4 + value / 2.0F, 0.0F);
+               matrixstack.translate(value3 + value / 2.0F, value4 + value / 2.0F);
                boolean flagx = itemStack.getItem() instanceof BlockItem blockitem && blockitem.getBlock() instanceof AbstractSkullBlock;
                float f8 = value / 16.0F;
                matrixstack.scale(16.0F * f8, -16.0F * f8, 16.0F * f8);
                if (flagx && !RotationBuffer.isFlag()) {
-                  matrixstack.multiply(quaternionf.rotationY((float) Math.PI));
+                  /* TODO-3D-rotate */ matrixstack;
                }
 
                boolean flag1 = value2 < 1.0F;
@@ -209,15 +209,15 @@ public final class ItemIconCache {
    }
 
    private static void render(DrawContext drawContext, Matrix4f matrix4f, float value, ItemStack itemStack, float value2, float value3, float value4) {
-      MatrixStack matrixstack = drawContext.getMatrices();
-      matrixstack.push();
+      org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
+      matrixstack.pushMatrix();
 
       try {
          matrixstack.peek().getPositionMatrix().set(matrix4f);
-         matrixstack.translate(value3, value2, 0.0F);
+         matrixstack.translate(value3, value2);
          if (value != 16.0F) {
             float f = value / 16.0F;
-            matrixstack.scale(f, f, 1.0F);
+            matrixstack.scale(f, f);
          }
 
          boolean flagx = value4 < 1.0F;
@@ -234,7 +234,7 @@ public final class ItemIconCache {
             }
          }
       } finally {
-         matrixstack.pop();
+         matrixstack.popMatrix();
       }
    }
 
@@ -273,12 +273,12 @@ public final class ItemIconCache {
                MatrixStack matrixstack = matrixStack;
                matrixstack.loadIdentity();
                matrixstack.peek().getPositionMatrix().set(matrix4f);
-               matrixstack.translate(value + value2 / 2.0F, value3 + value2 / 2.0F, 0.0F);
+               matrixstack.translate(value + value2 / 2.0F, value3 + value2 / 2.0F);
                boolean flagx = itemStack.getItem() instanceof BlockItem blockitem && blockitem.getBlock() instanceof AbstractSkullBlock;
                float f10 = value2 / 16.0F;
                matrixstack.scale(16.0F * f10, -16.0F * f10, 16.0F * f10);
                if (flagx && !RotationBuffer.isFlag()) {
-                  matrixstack.multiply(quaternionf.rotationY((float) Math.PI));
+                  /* TODO-3D-rotate */ matrixstack;
                }
 
                itemrenderstate.render(matrixstack, immediate, 15728880, OverlayTexture.DEFAULT_UV);
@@ -343,16 +343,16 @@ public final class ItemIconCache {
             GlStateManager._clearColor(0.0F, 0.0F, 0.0F, 0.0F);
             GL11.glClear(16640);
             GL11.glDisable(3089);
-            MatrixStack matrixstack = drawContext.getMatrices();
-            matrixstack.push();
+            org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
+            matrixstack.pushMatrix();
 
             try {
                float f1 = f / 16.0F;
-               matrixstack.scale(f1, f1, 1.0F);
+               matrixstack.scale(f1, f1);
                drawContext.drawItem(itemStack, 0, 0);
                drawContext.draw();
             } finally {
-               matrixstack.pop();
+               matrixstack.popMatrix();
             }
 
             simpleframebuffer = new SimpleFramebuffer(64, 64, false);
@@ -433,24 +433,24 @@ public final class ItemIconCache {
    public static void onFloatItemStackFloatFloatFloatDrawContext(float value, ItemStack itemStack, float value2, float value3, float value4, DrawContext drawContext) {
       if (itemStack != null && !itemStack.isEmpty() && !(value2 <= 0.001F) && !(value <= 0.0F)) {
          if (value7 > 0) {
-            MatrixStack matrixstack1 = drawContext.getMatrices();
-            matrixstack1.push();
-            matrixstack1.translate(value4, value3, 0.0F);
+            org.joml.Matrix3x2fStack matrixstack1 = drawContext.getMatrices();
+            matrixstack1.pushMatrix();
+            matrixstack1.translate(value4, value3);
             if (value != 16.0F) {
                float f1 = value / 16.0F;
-               matrixstack1.scale(f1, f1, 1.0F);
+               matrixstack1.scale(f1, f1);
             }
 
             drawContext.drawItem(itemStack, 0, 0);
-            matrixstack1.pop();
+            matrixstack1.popMatrix();
          } else {
             drawContext.draw();
-            MatrixStack matrixstack = drawContext.getMatrices();
-            matrixstack.push();
-            matrixstack.translate(value4, value3, 0.0F);
+            org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
+            matrixstack.pushMatrix();
+            matrixstack.translate(value4, value3);
             if (value != 16.0F) {
                float f = value / 16.0F;
-               matrixstack.scale(f, f, 1.0F);
+               matrixstack.scale(f, f);
             }
 
 
@@ -458,7 +458,7 @@ public final class ItemIconCache {
                drawContext.drawItem(itemStack, 0, 0);
                drawContext.draw();
             } finally {
-               matrixstack.pop();
+               matrixstack.popMatrix();
             }
          }
       }

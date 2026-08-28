@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
@@ -129,27 +130,27 @@ public class TabListHooks {
             Identifier identifierx = flag ? identifier7 : identifier8;
 
             for (int i1 = i; i1 < j; i1++) {
-               drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifierx, count2 + i1 * k, count, 9, 9);
+               drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifierx, count2 + i1 * k, count, 9, 9);
             }
 
             for (int j1 = 0; j1 < i; j1++) {
-               drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifierx, count2 + j1 * k, count, 9, 9);
+               drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifierx, count2 + j1 * k, count, 9, 9);
                if (flag) {
                   if (j1 * 2 + 1 < pingsample.value2) {
-                     drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier9, count2 + j1 * k, count, 9, 9);
+                     drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier9, count2 + j1 * k, count, 9, 9);
                   }
 
                   if (j1 * 2 + 1 == pingsample.value2) {
-                     drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier10, count2 + j1 * k, count, 9, 9);
+                     drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier10, count2 + j1 * k, count, 9, 9);
                   }
                }
 
                if (j1 * 2 + 1 < count4) {
-                  drawContext.drawGuiTexture(RenderLayer::getGuiTextured, j1 >= 10 ? identifier11 : identifier12, count2 + j1 * k, count, 9, 9);
+                  drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, j1 >= 10 ? identifier11 : identifier12, count2 + j1 * k, count, 9, 9);
                }
 
                if (j1 * 2 + 1 == count4) {
-                  drawContext.drawGuiTexture(RenderLayer::getGuiTextured, j1 >= 10 ? identifier13 : identifier14, count2 + j1 * k, count, 9, 9);
+                  drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, j1 >= 10 ? identifier13 : identifier14, count2 + j1 * k, count, 9, 9);
                }
             }
          }
@@ -400,7 +401,7 @@ public class TabListHooks {
 
          drawContext.getMatrices().push();
          drawContext.getMatrices().translate(0.0F, 0.0F, 100.0F);
-         drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifierx, count2 + count - 11, count3, 10, 8);
+         drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifierx, count2 + count - 11, count3, 10, 8);
          drawContext.getMatrices().pop();
       }
    }

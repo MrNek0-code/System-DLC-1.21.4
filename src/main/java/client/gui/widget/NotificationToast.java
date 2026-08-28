@@ -79,7 +79,7 @@ public final class NotificationToast implements UiMetrics, Theme {
          float f9 = 0.96F + 0.04F * f;
          float f10 = f6 + f2 / 2.0F;
          float f11 = f7 + 16.0F;
-         MatrixStack matrixstack = drawContext.getMatrices();
+         org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
          float f16 = 0.0F;
          Matrix4f matrix4f = MatrixUtil.getMatrix4fByFloatFloatFloatFloatMatrixStack(f9, f10, f16, f11, matrixstack);
 
@@ -124,7 +124,7 @@ public final class NotificationToast implements UiMetrics, Theme {
                TextShader.onFloatFloatIntFloatFloatStringMatrix4f(f15, f14, l, f29, f8, s1, matrix4f);
             }
          } finally {
-            matrixstack.pop();
+            matrixstack.popMatrix();
          }
       }
    }

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
@@ -283,7 +284,7 @@ public class ContainerHelper extends Module {
                         int j = textrenderer.getWidth(containeraction1.text) + 16;
                         ContainerButton containerbutton = new ContainerButton(l, k, j, containeraction1);
                         boolean flagx = containerbutton.isFloatFloat(f, f1);
-                        drawcontext.drawGuiTexture(RenderLayer::getGuiTextured, flagx ? identifier2 : identifier, l, k, j, 20);
+                        drawcontext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, flagx ? identifier2 : identifier, l, k, j, 20);
                         drawcontext.drawCenteredTextWithShadow(textrenderer, containeraction1.text, l + j / 2, k + 6, flagx ? 16777120 : 16777215);
                         this.list.add(containerbutton);
                         l += j + 4;

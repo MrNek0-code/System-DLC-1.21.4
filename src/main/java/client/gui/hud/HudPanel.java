@@ -156,7 +156,7 @@ public abstract class HudPanel extends RenderElement {
       float f12 = f14;
       this.onFloatMatrix4fKeybindEntryFloatIntFloatFloat(value3, matrix4f, keybindentry, f6, i, f12, value5);
       if (flag) {
-         matrixStack.pop();
+         matrixStack.popMatrix();
       }
    }
 

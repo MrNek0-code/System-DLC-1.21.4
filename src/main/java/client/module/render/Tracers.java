@@ -180,7 +180,7 @@ public class Tracers extends Module {
          boolean flag = "Зaполненные".equals(this.stilStrelki.getString2());
          int k = this.colorStrelokFriends.getInt3();
          int l = this.colorStrelokEnemies.getInt3();
-         MatrixStack matrixstack = drawContext.getMatrices();
+         org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
          BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
          for (TracerEntry tracerentry : this.map.values()) {
@@ -191,9 +191,9 @@ public class Tracers extends Module {
             double d0 = Math.toRadians(f4);
             float f5 = (float)(i + Math.cos(d0) * f);
             float f6 = (float)(j + Math.sin(d0) * f);
-            matrixstack.push();
-            matrixstack.translate(f5, f6, 0.0F);
-            matrixstack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f4 + 90.0F));
+            matrixstack.pushMatrix();
+            matrixstack.translate(f5, f6);
+            matrixstack.rotate((float)Math.toRadians(f4 + 90.0F));
             Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
             if (flag) {
                float f8;
@@ -205,7 +205,7 @@ public class Tracers extends Module {
                onBufferBuilderMatrix4fFloatFloatIntFloatFloat(bufferbuilder, matrix4f, f1, f10, j1, f9, f1);
             }
 
-            matrixstack.pop();
+            matrixstack.popMatrix();
          }
 
          SystemDraw.drawColored(bufferbuilder, true);

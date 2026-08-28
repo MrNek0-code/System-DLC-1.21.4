@@ -114,9 +114,9 @@ public class CameraHooks {
             vec3d = experimentalminecartcontroller.getLerpedPosition(value).add(vec3d1);
          } else {
             vec3d = new Vec3d(
-               MathHelper.lerp(value, entity2.prevX, entity2.getX()),
-               MathHelper.lerp(value, entity2.prevY, entity2.getY()) + f,
-               MathHelper.lerp(value, entity2.prevZ, entity2.getZ())
+               MathHelper.lerp(value, entity2.lastX, entity2.getX()),
+               MathHelper.lerp(value, entity2.lastY, entity2.getY()) + f,
+               MathHelper.lerp(value, entity2.lastZ, entity2.getZ())
             );
          }
 

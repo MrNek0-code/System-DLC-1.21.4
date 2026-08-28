@@ -85,7 +85,7 @@ public final class SwapWheelData implements SwapWheelView {
                            if (!itemstack.isEmpty()) {
                               if (jsonobject.has("components")) {
                                  try {
-                                    NbtCompound nbtcompound = StringNbtReader.parse(jsonobject.get("components").getAsString());
+                                    NbtCompound nbtcompound = StringNbtReader.readCompound(jsonobject.get("components").getAsString());
                                     this.swapWheel.onItemStackNbtCompound(itemstack, nbtcompound);
                                  } catch (Exception exception) {
                                  }

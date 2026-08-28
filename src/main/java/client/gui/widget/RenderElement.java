@@ -787,7 +787,7 @@ public abstract class RenderElement implements UiMetrics, Theme {
       float f4 = this.value260;
       float f5 = this.value261;
       float f6 = f1 < 0.999F ? this.getFloat14() * 0.5F * this.getFloat8() * (1.0F - f1) : 0.0F;
-      MatrixStack matrixstack = drawContext2.getMatrices();
+      org.joml.Matrix3x2fStack matrixstack = drawContext2.getMatrices();
       Matrix4f matrix4f = MatrixUtil.getMatrix4fByFloatFloatFloatFloatMatrixStackFloatFloat(f5, f6, f2, f3, matrixstack, f4, f2);
       this.drawContext = drawContext2;
       ScissorStack.onFloatFloatFloatFloatFloat(f3, f6, f5, f2, f4);
@@ -797,7 +797,7 @@ public abstract class RenderElement implements UiMetrics, Theme {
       } finally {
          ScissorStack.update2();
          this.drawContext = null;
-         matrixstack.pop();
+         matrixstack.popMatrix();
       }
    }
 
@@ -963,7 +963,7 @@ public abstract class RenderElement implements UiMetrics, Theme {
          } finally {
             ScissorStack.update();
             if (flagx) {
-               matrixstack.pop();
+               matrixstack.popMatrix();
             }
          }
       }

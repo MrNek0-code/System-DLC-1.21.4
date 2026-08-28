@@ -102,7 +102,7 @@ public class FakePlayerCopy {
          this.flag2 = abstractClientPlayerEntity.isSprinting();
          this.setLimbAnimator(abstractClientPlayerEntity.limbAnimator);
          this.setLivingEntity(abstractClientPlayerEntity);
-         this.value6 = abstractClientPlayerEntity.limbAnimator.getSpeed();
+         this.value6 = abstractClientPlayerEntity.limbAnimator.getAmplitude();
 
          try {
             this.value5 = this.unsafeFields3.getFloat();
@@ -142,20 +142,20 @@ public class FakePlayerCopy {
    private void update2() {
       if (this.otherClientPlayerEntity != null) {
          this.otherClientPlayerEntity.setPosition(this.vec3d);
-         this.otherClientPlayerEntity.prevX = this.vec3d.x;
-         this.otherClientPlayerEntity.prevY = this.vec3d.y;
-         this.otherClientPlayerEntity.prevZ = this.vec3d.z;
+         this.otherClientPlayerEntity.lastX = this.vec3d.x;
+         this.otherClientPlayerEntity.lastY = this.vec3d.y;
+         this.otherClientPlayerEntity.lastZ = this.vec3d.z;
          this.otherClientPlayerEntity.lastRenderX = this.vec3d.x;
          this.otherClientPlayerEntity.lastRenderY = this.vec3d.y;
          this.otherClientPlayerEntity.lastRenderZ = this.vec3d.z;
          this.otherClientPlayerEntity.setYaw(this.value);
          this.otherClientPlayerEntity.setPitch(this.value2);
-         this.otherClientPlayerEntity.prevYaw = this.value;
-         this.otherClientPlayerEntity.prevPitch = this.value2;
+         this.otherClientPlayerEntity.lastYaw = this.value;
+         this.otherClientPlayerEntity.lastPitch = this.value2;
          this.otherClientPlayerEntity.bodyYaw = this.value3;
-         this.otherClientPlayerEntity.prevBodyYaw = this.value3;
+         this.otherClientPlayerEntity.lastBodyYaw = this.value3;
          this.otherClientPlayerEntity.headYaw = this.value4;
-         this.otherClientPlayerEntity.prevHeadYaw = this.value4;
+         this.otherClientPlayerEntity.lastHeadYaw = this.value4;
          this.otherClientPlayerEntity.setSneaking(this.flag);
          this.otherClientPlayerEntity.setSprinting(this.flag2);
          this.otherClientPlayerEntity.setPose(this.entityPose);

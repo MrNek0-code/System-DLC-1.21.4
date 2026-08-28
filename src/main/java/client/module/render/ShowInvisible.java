@@ -67,9 +67,9 @@ public class ShowInvisible extends Module {
          try {
             for (PlayerEntity playerentity1 : list) {
                if (playerentity1 != playerentity && playerentity1.isInvisible()) {
-                  double d3 = playerentity1.prevX + (playerentity1.getX() - playerentity1.prevX) * f - d0;
-                  double d4 = playerentity1.prevY + (playerentity1.getY() - playerentity1.prevY) * f - d1;
-                  double d5 = playerentity1.prevZ + (playerentity1.getZ() - playerentity1.prevZ) * f - d2;
+                  double d3 = playerentity1.lastX + (playerentity1.getX() - playerentity1.lastX) * f - d0;
+                  double d4 = playerentity1.lastY + (playerentity1.getY() - playerentity1.lastY) * f - d1;
+                  double d5 = playerentity1.lastZ + (playerentity1.getZ() - playerentity1.lastZ) * f - d2;
                   matrixstack.push();
                   matrixstack.translate(d3, d4, d5);
                   EntityRenderer entityrenderer = entityrenderdispatcher.getRenderer(playerentity1);

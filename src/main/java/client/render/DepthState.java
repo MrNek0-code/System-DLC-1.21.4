@@ -15,6 +15,16 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 public class DepthState {
+   private static final ThreadLocal<Float> LINE_WIDTH = ThreadLocal.withInitial(() -> 1.0F);
+
+   private static net.minecraft.client.render.VertexConsumer vertex(
+      net.minecraft.client.render.BufferBuilder bufferBuilder, org.joml.Matrix4f matrix4f,
+      float x, float y, float z, float red, float green, float blue, float alpha
+   ) {
+      return bufferBuilder.vertex(matrix4f, x, y, z).color(red, green, blue, alpha)
+         .normal(0.0F, 1.0F, 0.0F).lineWidth(LINE_WIDTH.get());
+   }
+
    private static final Set<Item> set = Set.of(
       Items.DIAMOND,
       Items.EMERALD,
@@ -183,26 +193,26 @@ public class DepthState {
       boolean flag1 = Math.abs(value3 - value) > 1.0E-4F;
       boolean flag2 = Math.abs(value7 - value8) > 1.0E-4F;
       if (flag && flag1) {
-         bufferBuilder.vertex(matrix4f, value9, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value6, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value6, value3, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value6, value3, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value3, value8).color(value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value6, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value6, value3, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value6, value3, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value3, value8, value4, value2, value10, value5);
       } else if (flag && flag2) {
-         bufferBuilder.vertex(matrix4f, value9, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value6, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value6, value, value7).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value6, value, value7).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value, value7).color(value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value6, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value6, value, value7, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value6, value, value7, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value7, value4, value2, value10, value5);
       } else if (flag1 && flag2) {
-         bufferBuilder.vertex(matrix4f, value9, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value, value7).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value3, value7).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value, value8).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value3, value7).color(value4, value2, value10, value5);
-         bufferBuilder.vertex(matrix4f, value9, value3, value8).color(value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value7, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value3, value7, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value, value8, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value3, value7, value4, value2, value10, value5);
+         vertex(bufferBuilder, matrix4f, value9, value3, value8, value4, value2, value10, value5);
       }
    }
 
@@ -261,36 +271,36 @@ public class DepthState {
          f15 *= value5 / f18;
          f16 *= value5 / f18;
          f17 *= value5 / f18;
-         bufferBuilder.vertex(matrix4f, value9 + f11, value11 + f12, value6 + f13).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value + f11, value3 + f12, value2 + f13).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value - f11, value3 - f12, value2 - f13).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value9 + f11, value11 + f12, value6 + f13).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value - f11, value3 - f12, value2 - f13).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value9 - f11, value11 - f12, value6 - f13).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value9 + f15, value11 + f16, value6 + f17).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value + f15, value3 + f16, value2 + f17).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value - f15, value3 - f16, value2 - f17).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value9 + f15, value11 + f16, value6 + f17).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value - f15, value3 - f16, value2 - f17).color(value10, value7, value8, value4);
-         bufferBuilder.vertex(matrix4f, value9 - f15, value11 - f16, value6 - f17).color(value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value9 + f11, value11 + f12, value6 + f13, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value + f11, value3 + f12, value2 + f13, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value - f11, value3 - f12, value2 - f13, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value9 + f11, value11 + f12, value6 + f13, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value - f11, value3 - f12, value2 - f13, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value9 - f11, value11 - f12, value6 - f13, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value9 + f15, value11 + f16, value6 + f17, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value + f15, value3 + f16, value2 + f17, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value - f15, value3 - f16, value2 - f17, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value9 + f15, value11 + f16, value6 + f17, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value - f15, value3 - f16, value2 - f17, value10, value7, value8, value4);
+         vertex(bufferBuilder, matrix4f, value9 - f15, value11 - f16, value6 - f17, value10, value7, value8, value4);
       }
    }
 
    public static void onFloatFloatMatrix4fFloatFloatFloatBufferBuilderFloatFloatFloatFloat(
       float value, float value2, Matrix4f matrix4f, float value3, float value4, float value5, BufferBuilder bufferBuilder, float value6, float value7, float value8, float value9
    ) {
-      bufferBuilder.vertex(matrix4f, value4 + value7, value3, value).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4 + value7, value8, value).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4 - value7, value8, value).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4 + value7, value3, value).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4 - value7, value8, value).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4 - value7, value3, value).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4, value3, value + value7).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4, value8, value + value7).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4, value8, value - value7).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4, value3, value + value7).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4, value8, value - value7).color(value9, value2, value6, value5);
-      bufferBuilder.vertex(matrix4f, value4, value3, value - value7).color(value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4 + value7, value3, value, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4 + value7, value8, value, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4 - value7, value8, value, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4 + value7, value3, value, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4 - value7, value8, value, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4 - value7, value3, value, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4, value3, value + value7, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4, value8, value + value7, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4, value8, value - value7, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4, value3, value + value7, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4, value8, value - value7, value9, value2, value6, value5);
+      vertex(bufferBuilder, matrix4f, value4, value3, value - value7, value9, value2, value6, value5);
    }
 
    public static float[] getFloatArrayByInt(int count) {
@@ -307,9 +317,9 @@ public class DepthState {
    }
 
    public static Vec3d getVec3dByFloatEntityVec3d(float value, Entity entity2, Vec3d vec3d) {
-      double d0 = MathHelper.lerp(value, entity2.prevX, entity2.getX()) - vec3d.x;
-      double d1 = MathHelper.lerp(value, entity2.prevY, entity2.getY()) - vec3d.y;
-      double d2 = MathHelper.lerp(value, entity2.prevZ, entity2.getZ()) - vec3d.z;
+      double d0 = MathHelper.lerp(value, entity2.lastX, entity2.getX()) - vec3d.x;
+      double d1 = MathHelper.lerp(value, entity2.lastY, entity2.getY()) - vec3d.y;
+      double d2 = MathHelper.lerp(value, entity2.lastZ, entity2.getZ()) - vec3d.z;
       return new Vec3d(d0, d1, d2);
    }
 
@@ -331,12 +341,13 @@ public class DepthState {
       Matrix4f matrix4f,
       float value10
    ) {
-      bufferBuilder.vertex(matrix4f, value5, value8, value9).color(value6, value4, value, value3);
-      bufferBuilder.vertex(matrix4f, value10, value2, value7).color(value6, value4, value, value3);
+      vertex(bufferBuilder, matrix4f, value5, value8, value9, value6, value4, value, value3);
+      vertex(bufferBuilder, matrix4f, value10, value2, value7, value6, value4, value, value3);
    }
 
    public static BufferBuilder getBufferBuilderByFloat(float value) {
-      return Tessellator.getInstance().begin(DrawMode.LINES, VertexFormats.POSITION_COLOR);
+      LINE_WIDTH.set(value);
+      return Tessellator.getInstance().begin(DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH);
    }
 
    public static void onEntryMatrixStack(Entry entry, MatrixStack matrixStack) {
@@ -355,18 +366,18 @@ public class DepthState {
    public static void onMatrix4fFloatFloatFloatFloatFloatFloatFloatFloatBufferBuilderFloat(
       Matrix4f matrix4f, float value, float value2, float value3, float value4, float value5, float value6, float value7, float value8, BufferBuilder bufferBuilder, float value9
    ) {
-      bufferBuilder.vertex(matrix4f, value7 + value5, value2, value4).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7 + value5, value2, value9).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7 - value5, value2, value9).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7 + value5, value2, value4).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7 - value5, value2, value9).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7 - value5, value2, value4).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7, value2 + value5, value4).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7, value2 + value5, value9).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7, value2 - value5, value9).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7, value2 + value5, value4).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7, value2 - value5, value9).color(value, value8, value3, value6);
-      bufferBuilder.vertex(matrix4f, value7, value2 - value5, value4).color(value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7 + value5, value2, value4, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7 + value5, value2, value9, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7 - value5, value2, value9, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7 + value5, value2, value4, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7 - value5, value2, value9, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7 - value5, value2, value4, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7, value2 + value5, value4, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7, value2 + value5, value9, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7, value2 - value5, value9, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7, value2 + value5, value4, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7, value2 - value5, value9, value, value8, value3, value6);
+      vertex(bufferBuilder, matrix4f, value7, value2 - value5, value4, value, value8, value3, value6);
    }
 
    public static void update2() {
@@ -375,18 +386,18 @@ public class DepthState {
    public static void onFloatFloatFloatMatrix4fFloatFloatFloatFloatFloatBufferBuilderFloat(
       float value, float value2, float value3, Matrix4f matrix4f, float value4, float value5, float value6, float value7, float value8, BufferBuilder bufferBuilder, float value9
    ) {
-      bufferBuilder.vertex(matrix4f, value3, value4, value6 + value9).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value2, value4, value6 + value9).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value2, value4, value6 - value9).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value3, value4, value6 + value9).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value2, value4, value6 - value9).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value3, value4, value6 - value9).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value3, value4 + value9, value6).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value2, value4 + value9, value6).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value2, value4 - value9, value6).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value3, value4 + value9, value6).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value2, value4 - value9, value6).color(value, value8, value5, value7);
-      bufferBuilder.vertex(matrix4f, value3, value4 - value9, value6).color(value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value3, value4, value6 + value9, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value2, value4, value6 + value9, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value2, value4, value6 - value9, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value3, value4, value6 + value9, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value2, value4, value6 - value9, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value3, value4, value6 - value9, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value3, value4 + value9, value6, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value2, value4 + value9, value6, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value2, value4 - value9, value6, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value3, value4 + value9, value6, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value2, value4 - value9, value6, value, value8, value5, value7);
+      vertex(bufferBuilder, matrix4f, value3, value4 - value9, value6, value, value8, value5, value7);
    }
 
    public static void onFloatFloatFloatFloatMatrix4fFloatFloatFloatBufferBuilderFloatFloat(
@@ -429,11 +440,11 @@ public class DepthState {
    public static void onFloatMatrix4fFloatFloatFloatFloatFloatFloatBufferBuilderFloat(
       float value, Matrix4f matrix4f, float value2, float value3, float value4, float value5, float value6, float value7, BufferBuilder bufferBuilder, float value8
    ) {
-      bufferBuilder.vertex(matrix4f, value, value7, 0.0F).color(value8, value5, value6, value2);
-      bufferBuilder.vertex(matrix4f, value4, value7, 0.0F).color(value8, value5, value6, value2);
-      bufferBuilder.vertex(matrix4f, value4, value3, 0.0F).color(value8, value5, value6, value2);
-      bufferBuilder.vertex(matrix4f, value, value7, 0.0F).color(value8, value5, value6, value2);
-      bufferBuilder.vertex(matrix4f, value4, value3, 0.0F).color(value8, value5, value6, value2);
-      bufferBuilder.vertex(matrix4f, value, value3, 0.0F).color(value8, value5, value6, value2);
+      vertex(bufferBuilder, matrix4f, value, value7, 0.0F, value8, value5, value6, value2);
+      vertex(bufferBuilder, matrix4f, value4, value7, 0.0F, value8, value5, value6, value2);
+      vertex(bufferBuilder, matrix4f, value4, value3, 0.0F, value8, value5, value6, value2);
+      vertex(bufferBuilder, matrix4f, value, value7, 0.0F, value8, value5, value6, value2);
+      vertex(bufferBuilder, matrix4f, value4, value3, 0.0F, value8, value5, value6, value2);
+      vertex(bufferBuilder, matrix4f, value, value3, 0.0F, value8, value5, value6, value2);
    }
 }

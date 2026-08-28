@@ -112,10 +112,10 @@ public class WaypointsHud extends HudPanel {
             CategoryType categorytype1 = categorytype3;
             SvgShader.onFloatIntMatrix4fFloatCategoryTypeFloatFloatFloat(value3, j, matrix4f2, f4, categorytype1, f10, f2, f9);
          } else {
-            matrixstack.push();
-            matrixstack.translate(f5, f6, 0.0F);
-            matrixstack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f1));
-            matrixstack.translate(-f5, -f6, 0.0F);
+            matrixstack.pushMatrix();
+            matrixstack.translate(f5, f6);
+            matrixstack.rotate((float)Math.toRadians(f1));
+            matrixstack.translate(-f5, -f6);
             Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
             CategoryType categorytype5 = CategoryType.WAYPOINT_ARROW;
             int k = Theme.foreground();
@@ -123,7 +123,7 @@ public class WaypointsHud extends HudPanel {
             float f11 = 12.0F;
             CategoryType categorytype2 = categorytype5;
             SvgShader.onFloatIntMatrix4fFloatCategoryTypeFloatFloatFloat(value3, k, matrix4f, f4, categorytype2, f12, f2, f11);
-            matrixstack.pop();
+            matrixstack.popMatrix();
          }
       }
    }

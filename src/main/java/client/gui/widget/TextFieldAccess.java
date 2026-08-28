@@ -17,6 +17,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
@@ -138,7 +139,7 @@ public class TextFieldAccess {
             if (flag && buttonTextures != null) {
                Identifier identifier = buttonTextures.get(textFieldWidget.isNarratable(), flag1);
                if (identifier != null) {
-                  drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier, textFieldWidget.getX(), textFieldWidget.getY(), textFieldWidget.getWidth(), textFieldWidget.getHeight());
+                  drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, textFieldWidget.getX(), textFieldWidget.getY(), textFieldWidget.getWidth(), textFieldWidget.getHeight());
                }
             }
 
@@ -152,7 +153,7 @@ public class TextFieldAccess {
             TextPainter textpainter = TextPainter.getTextPainterByTextFieldWidget2(textFieldWidget);
             DrawLayer drawlayer = LayerStack.getDrawLayerByString(enhancer.getString());
             float f = Math.max(1.0F, enhancer.getFloat());
-            MatrixStack matrixstack = drawContext.getMatrices();
+            org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
             textpainter.onTextRendererStringInt(textrenderer, s2, j1);
             boolean flag5 = true;
             int i2 = textpainter.getIntByIntBooleanIntBiFunctionMatrixStackIntTextRendererIntStringFloatIntDrawLayerDrawContext(
@@ -181,7 +182,7 @@ public class TextFieldAccess {
 
             if (flag3) {
                if (flag4) {
-                  drawContext.fill(RenderLayer.getGuiOverlay(), k2, k1 - 1, k2 + 1, k1 + 10, -3092272);
+                  drawContext.fill(RenderPipelines.GUI, k2, k1 - 1, k2 + 1, k1 + 10, -3092272);
                } else {
                   drawContext.drawTextWithShadow(textrenderer, "_", k2, k1, l);
                }

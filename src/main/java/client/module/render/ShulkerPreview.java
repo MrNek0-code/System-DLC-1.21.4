@@ -161,8 +161,8 @@ public class ShulkerPreview extends Module {
          f5 = count - f3 - 12.0F;
       }
 
-      MatrixStack matrixstack = drawContext.getMatrices();
-      matrixstack.push();
+      org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
+      matrixstack.pushMatrix();
       matrixstack.translate(0.0F, 0.0F, 800.0F);
       Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
       int i2 = ThemeConfig.getPalette().getValue();
@@ -195,7 +195,7 @@ public class ShulkerPreview extends Module {
          }
       }
 
-      matrixstack.pop();
+      matrixstack.popMatrix();
    }
 
    private Slot getSlotByHandledScreen(HandledScreen handledScreen) {

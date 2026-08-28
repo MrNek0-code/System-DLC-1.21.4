@@ -295,7 +295,7 @@ public class ItemRadius extends Module {
 
    private static Vec3d getVec3dByPlayerEntityFloat(PlayerEntity playerEntity, float value) {
       return new Vec3d(
-         MathHelper.lerp(value, playerEntity.prevX, playerEntity.getX()), MathHelper.lerp(value, playerEntity.prevY, playerEntity.getY()), MathHelper.lerp(value, playerEntity.prevZ, playerEntity.getZ())
+         MathHelper.lerp(value, playerEntity.lastX, playerEntity.getX()), MathHelper.lerp(value, playerEntity.lastY, playerEntity.getY()), MathHelper.lerp(value, playerEntity.lastZ, playerEntity.getZ())
       );
    }
 

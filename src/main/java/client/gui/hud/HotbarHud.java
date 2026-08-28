@@ -24,6 +24,7 @@ import client.util.ItemIcons;
 import client.util.StringParts;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
@@ -381,8 +382,8 @@ public class HotbarHud extends RenderElement {
             int j = 22 + (i - 1) * 20;
             int k = this.getInt2();
             int l = this.getInt3();
-            drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier, 182, 22, 0, 0, k, l, j - 3, 22);
-            drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier, 182, 22, 179, 0, k + j - 3, l, 3, 22);
+            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, 182, 22, 0, 0, k, l, j - 3, 22);
+            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, 182, 22, 179, 0, k + j - 3, l, 3, 22);
             float f1 = getFloat37();
             int i1 = 0;
 
@@ -409,7 +410,7 @@ public class HotbarHud extends RenderElement {
                      ItemIconCache.onFloatItemStackFloatFloatFloatDrawContext(f4, itemstack, value, f3, f2, drawContext);
                      drawContext.drawStackOverlay(Feature.mc.textRenderer, itemstack, l1, i2);
                   } else {
-                     drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifierArray[j1], l1, i2, 16, 16);
+                     drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifierArray[j1], l1, i2, 16, 16);
                   }
 
                   i1++;

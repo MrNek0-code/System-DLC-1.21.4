@@ -118,9 +118,9 @@ public class FreeCam extends Module {
       if (this.flag && this.clientPlayerEntity != null && !this.notInGame()) {
          float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
          Vec3d vec3dx = worldRenderContext.getCamera().getPos();
-         double d0 = MathHelper.lerp(f, this.clientPlayerEntity.prevX, this.clientPlayerEntity.getX());
-         double d1 = MathHelper.lerp(f, this.clientPlayerEntity.prevY, this.clientPlayerEntity.getY());
-         double d2 = MathHelper.lerp(f, this.clientPlayerEntity.prevZ, this.clientPlayerEntity.getZ());
+         double d0 = MathHelper.lerp(f, this.clientPlayerEntity.lastX, this.clientPlayerEntity.getX());
+         double d1 = MathHelper.lerp(f, this.clientPlayerEntity.lastY, this.clientPlayerEntity.getY());
+         double d2 = MathHelper.lerp(f, this.clientPlayerEntity.lastZ, this.clientPlayerEntity.getZ());
          Box box = this.clientPlayerEntity.getBoundingBox();
          double d3 = (box.maxX - box.minX) / 2.0;
          double d4 = box.maxY - box.minY;

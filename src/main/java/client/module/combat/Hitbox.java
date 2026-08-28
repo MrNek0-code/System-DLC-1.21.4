@@ -1360,7 +1360,7 @@ public class Hitbox extends Module {
                interactEvent.setFlag(true);
                if (this.feykSving.isFlag3()) {
                   this.clientPlayer().swingHand(this.mainHand());
-                  this.clientPlayer().resetLastAttackedTicks();
+                  this.clientPlayer().resetTicksSince();
                }
 
                return;
@@ -1382,7 +1382,7 @@ public class Hitbox extends Module {
                         interactEvent.setFlag(true);
                         if (this.feykSving.isFlag3()) {
                            this.clientPlayer().swingHand(this.mainHand());
-                           this.clientPlayer().resetLastAttackedTicks();
+                           this.clientPlayer().resetTicksSince();
                         }
                      }
                   }

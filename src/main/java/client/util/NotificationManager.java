@@ -132,7 +132,7 @@ public final class NotificationManager implements UiMetrics {
    ) {
       synchronized (this.value237) {
          float f = value + 16.0F;
-         MatrixStack matrixstack = drawContext.getMatrices();
+         org.joml.Matrix3x2fStack matrixstack = drawContext.getMatrices();
          float f1 = 0.0F;
          MatrixUtil.getMatrix4fByFloatFloatFloatFloatMatrixStack(value2, value3, f1, f, matrixstack);
 
@@ -141,7 +141,7 @@ public final class NotificationManager implements UiMetrics {
                notificationtoast.onFloatDrawContextEdgeFloatFloatFloat(value4, drawContext, edge, value3, value6, value5);
             }
          } finally {
-            matrixstack.pop();
+            matrixstack.popMatrix();
          }
       }
    }

@@ -120,7 +120,7 @@ public class CritChecks {
       if (Feature.mc.interactionManager != null && Feature.mc.player != null) {
          Feature.mc.interactionManager.attackEntity(Feature.mc.player, entity2);
          Feature.mc.player.swingHand(Hand.MAIN_HAND);
-         Feature.mc.player.resetLastAttackedTicks();
+         Feature.mc.player.resetTicksSince();
       }
    }
 

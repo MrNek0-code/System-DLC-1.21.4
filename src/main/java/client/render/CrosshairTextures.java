@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.regex.Matcher;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.BossBarHud;
 import net.minecraft.client.gui.hud.InGameHud;
@@ -242,13 +243,13 @@ public class CrosshairTextures {
          for (int l = 0; l < 10; l++) {
             int i1 = count2 - l * 8 - 9;
             if (l * 2 + 1 <= j) {
-               drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier5, i1, k, 9, 9);
+               drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier5, i1, k, 9, 9);
             }
 
             if (l * 2 + 1 < i) {
-               drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier7, i1, k, 9, 9);
+               drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier7, i1, k, 9, 9);
             } else if (l * 2 + 1 == i) {
-               drawContext.drawGuiTexture(RenderLayer::getGuiTextured, identifier6, i1, k, 9, 9);
+               drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier6, i1, k, 9, 9);
             }
          }
       }
