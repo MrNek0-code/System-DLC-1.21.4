@@ -75,7 +75,7 @@ public final class OverlayFramebuffers extends Feature {
       } else {
          try {
             if (simpleFramebuffer2 == null) {
-               simpleFramebuffer2 = new SimpleFramebuffer(value236, value237, true);
+               simpleFramebuffer2 = new SimpleFramebuffer("systemdlc_overlay", value236, value237, true);
                simpleFramebuffer2.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             } else {
                simpleFramebuffer2.resize(value236, value237);
@@ -242,7 +242,7 @@ public final class OverlayFramebuffers extends Feature {
       } else {
          try {
             if (simpleframebuffer == null) {
-               simpleframebuffer = new SimpleFramebuffer(count2, count3, false);
+               simpleframebuffer = new SimpleFramebuffer("systemdlc_overlay2", count2, count3, false);
                simpleframebuffer.setClearColor(0.0F, 0.0F, 0.0F, 1.0F);
             } else {
                simpleframebuffer.resize(count2, count3);
@@ -271,7 +271,7 @@ public final class OverlayFramebuffers extends Feature {
       } else {
          try {
             if (simpleFramebuffer == null) {
-               simpleFramebuffer = new SimpleFramebuffer(count, count2, true);
+               simpleFramebuffer = new SimpleFramebuffer("systemdlc_overlay3", count, count2, true);
                simpleFramebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             } else {
                simpleFramebuffer.resize(count, count2);

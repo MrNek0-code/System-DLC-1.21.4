@@ -39,8 +39,8 @@ public class AirStuck extends Module {
          this.player().setVelocity(Vec3d.ZERO);
          this.player().fallDistance = 0.0F;
          if (this.otmenitDvizhenie.isFlag3()) {
-            this.clientPlayer().input.movementForward = 0.0F;
-            this.clientPlayer().input.movementSideways = 0.0F;
+            this.clientPlayer().input.movementVector.y = 0.0F;
+            this.clientPlayer().input.movementVector.x = 0.0F;
          }
       }
    }

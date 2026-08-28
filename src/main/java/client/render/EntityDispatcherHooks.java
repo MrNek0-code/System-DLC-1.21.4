@@ -158,7 +158,7 @@ public class EntityDispatcherHooks {
                } else if (methodHandle2 != null) {
                   methodHandle2.invoke(
                      (MatrixStack)matrixStack,
-                     (VertexConsumer)vertexConsumerProvider.getBuffer(RenderLayer.getLines()),
+                     (VertexConsumer)vertexConsumerProvider.getBuffer(SystemDraw.lines(false)),
                      (Entity)entity2,
                      (float)value4,
                      (float)1.0F,

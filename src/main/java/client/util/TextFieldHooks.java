@@ -35,10 +35,6 @@ public class TextFieldHooks {
       BiFunction bifunction = threadLocal.get();
       if (bifunction != null) {
          threadLocal.remove();
-         TextFieldWidget textfieldwidget = (TextFieldWidget)ReflectionCache.getObjectByObjectLong(chatScreen, time);
-         if (textfieldwidget != null) {
-            textfieldwidget.setRenderTextProvider(bifunction);
-         }
       }
    }
 
@@ -86,7 +82,6 @@ public class TextFieldHooks {
                         }
                      };
                      threadLocal.set(bifunction);
-                     textfieldwidget.setRenderTextProvider(bifunction1);
                   }
                }
             }

@@ -25,7 +25,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.lwjgl.BufferUtils;
@@ -164,7 +164,7 @@ public final class ItemIconCache {
                float f8 = value / 16.0F;
                matrixstack.scale(16.0F * f8, -16.0F * f8, 16.0F * f8);
                if (flagx && !RotationBuffer.isFlag()) {
-                  /* TODO-3D-rotate */ matrixstack;
+                  matrixstack.multiply(quaternionf.rotationY((float) Math.PI));
                }
 
                boolean flag1 = value2 < 1.0F;
@@ -278,7 +278,7 @@ public final class ItemIconCache {
                float f10 = value2 / 16.0F;
                matrixstack.scale(16.0F * f10, -16.0F * f10, 16.0F * f10);
                if (flagx && !RotationBuffer.isFlag()) {
-                  /* TODO-3D-rotate */ matrixstack;
+                  matrixstack.multiply(quaternionf.rotationY((float) Math.PI));
                }
 
                itemrenderstate.render(matrixstack, immediate, 15728880, OverlayTexture.DEFAULT_UV);
@@ -320,7 +320,7 @@ public final class ItemIconCache {
          float f = (float)(64.0 / Feature.mc.getWindow().getScaleFactor());
          drawContext.draw();
          if (simpleFramebuffer == null) {
-            simpleFramebuffer = new SimpleFramebuffer(64, 64, false);
+            simpleFramebuffer = new SimpleFramebuffer("systemdlc_icon", 64, 64, false);
          }
 
          int k2 = i - 64;
@@ -355,7 +355,7 @@ public final class ItemIconCache {
                matrixstack.popMatrix();
             }
 
-            simpleframebuffer = new SimpleFramebuffer(64, 64, false);
+            simpleframebuffer = new SimpleFramebuffer("systemdlc_icon2", 64, 64, false);
             k2 = i - 64;
             byte b11 = 64;
             byte b10 = 64;
@@ -466,7 +466,7 @@ public final class ItemIconCache {
 
    private static ItemRenderState getItemRenderStateByItemStack(ItemStack itemStack) {
       if (!isItemStack(itemStack)) {
-         Feature.mc.getItemModelManager().update(itemRenderState, itemStack, ModelTransformationMode.GUI, false, Feature.mc.world, null, 0);
+         Feature.mc.getItemModelManager().update(itemRenderState, itemStack, ItemDisplayContext.GUI, false, Feature.mc.world, null, 0);
          return itemRenderState;
       } else {
          ComponentMap componentmap = itemStack.getComponents();
@@ -477,7 +477,7 @@ public final class ItemIconCache {
             return itemrenderentry.itemRenderState;
          } else {
             ItemRenderState itemrenderstate = itemrenderentry != null ? itemrenderentry.itemRenderState : new ItemRenderState();
-            Feature.mc.getItemModelManager().update(itemrenderstate, itemStack, ModelTransformationMode.GUI, false, Feature.mc.world, null, 0);
+            Feature.mc.getItemModelManager().update(itemrenderstate, itemStack, ItemDisplayContext.GUI, false, Feature.mc.world, null, 0);
             if (itemrenderentry != null) {
                itemrenderentry.time = i;
             } else {

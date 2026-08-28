@@ -216,7 +216,7 @@ public final class PlayerOutlineMaskEffect {
       int i = Math.max(1, count2 / 2);
       int j = Math.max(1, count / 2);
       if (simpleFramebuffer3 == null) {
-         simpleFramebuffer3 = new SimpleFramebuffer(i, j, false);
+         simpleFramebuffer3 = new SimpleFramebuffer("systemdlc_outline_mask", i, j, false);
          onSimpleFramebuffer(simpleFramebuffer3);
       } else if (simpleFramebuffer3.textureWidth != i || simpleFramebuffer3.textureHeight != j) {
          simpleFramebuffer3.resize(i, j);
@@ -224,7 +224,7 @@ public final class PlayerOutlineMaskEffect {
       }
 
       if (simpleFramebuffer4 == null) {
-         simpleFramebuffer4 = new SimpleFramebuffer(i, j, false);
+         simpleFramebuffer4 = new SimpleFramebuffer("systemdlc_outline_mask2", i, j, false);
          onSimpleFramebuffer(simpleFramebuffer4);
       } else if (simpleFramebuffer4.textureWidth != i || simpleFramebuffer4.textureHeight != j) {
          simpleFramebuffer4.resize(i, j);
@@ -243,7 +243,7 @@ public final class PlayerOutlineMaskEffect {
          return simpleFramebuffer;
       } else {
          if (simpleFramebuffer == null) {
-            simpleFramebuffer = new SimpleFramebuffer(count2, count, true);
+            simpleFramebuffer = new SimpleFramebuffer("systemdlc_outline_mask3", count2, count, true);
             onSimpleFramebuffer(simpleFramebuffer);
          } else if (simpleFramebuffer.textureWidth != count2 || simpleFramebuffer.textureHeight != count) {
             simpleFramebuffer.resize(count2, count);

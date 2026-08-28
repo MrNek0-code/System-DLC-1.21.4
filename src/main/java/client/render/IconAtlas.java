@@ -67,7 +67,7 @@ public class IconAtlas {
    }
 
    public int getInt() {
-      return this.abstractTexture == null ? 0 : this.abstractTexture.getGlId();
+      return this.abstractTexture == null || this.abstractTexture.getGlTexture() == null ? 0 : 1;
    }
 
    public float getFloatByStringFloat(String text, float value) {

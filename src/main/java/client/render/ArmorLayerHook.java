@@ -29,7 +29,7 @@ public class ArmorLayerHook {
          if (renderlayer == null) {
             HandleInvoker.onObjectArray(layerRenderState, matrixStack, vertexConsumerProvider, count, count2);
          } else {
-            ReflectionCache.onObjectLongObject(layerRenderState, time, RenderLayer.getEntityTranslucent(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
+            ReflectionCache.onObjectLongObject(layerRenderState, time, SystemDraw.entityTranslucent(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
 
             try {
                HandleInvoker.onObjectArray(layerRenderState, matrixStack, vertexConsumerProvider, count, count2);

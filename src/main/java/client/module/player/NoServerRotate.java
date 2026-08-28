@@ -5,7 +5,7 @@ import client.module.Category;
 import client.module.Module;
 import client.network.PacketEvent;
 import java.util.Set;
-import net.minecraft.entity.player.PlayerPosition;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 
 public class NoServerRotate extends Module {
@@ -28,13 +28,13 @@ public class NoServerRotate extends Module {
                if (true) {
                   playerpositionlooks2cpacket1 = playerpositionlooks2cpacket;
 
-                  PlayerPosition playerposition1 = playerpositionlooks2cpacket1.change();
+                  EntityPosition playerposition1 = playerpositionlooks2cpacket1.comp_3228();
                   playerpositionlooks2cpacket1 = playerpositionlooks2cpacket;
 
-                  Set set = playerpositionlooks2cpacket1.relatives();
+                  Set set = playerpositionlooks2cpacket1.comp_3229();
                   packetEvent.setFlag(true);
-                  PlayerPosition playerposition = new PlayerPosition(
-                     playerposition1.position(), playerposition1.deltaMovement(), this.client().player.getYaw(), this.client().player.getPitch()
+                  EntityPosition playerposition = new EntityPosition(
+                     playerposition1.comp_3148(), playerposition1.comp_3149(), this.client().player.getYaw(), this.client().player.getPitch()
                   );
                   PacketEvent.onPacket(new PlayerPositionLookS2CPacket(i, playerposition, set));
                }

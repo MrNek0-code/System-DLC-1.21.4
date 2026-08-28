@@ -1,4 +1,5 @@
 package client.util;
+import net.minecraft.component.DataComponentTypes;
 
 import client.module.Feature;
 import net.minecraft.block.BlockState;
@@ -9,7 +10,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.MaceItem;
-import net.minecraft.item.SwordItem;
 import net.minecraft.item.TridentItem;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -102,7 +102,10 @@ public class CritChecks {
          return false;
       } else {
          Item item = itemStack.getItem();
-         return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem;
+         return itemStack.contains(DataComponentTypes.WEAPON)
+            || item instanceof AxeItem
+            || item instanceof TridentItem
+            || item instanceof MaceItem;
       }
    }
 

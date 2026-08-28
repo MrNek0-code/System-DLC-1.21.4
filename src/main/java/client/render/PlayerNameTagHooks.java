@@ -24,15 +24,6 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory.Context;
-import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
-import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
-import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
-import net.minecraft.client.render.entity.feature.PlayerHeldItemFeatureRenderer;
-import net.minecraft.client.render.entity.feature.StuckArrowsFeatureRenderer;
-import net.minecraft.client.render.entity.feature.StuckStingersFeatureRenderer;
-import net.minecraft.client.render.entity.feature.TridentRiptideFeatureRenderer;
-import net.minecraft.client.render.entity.model.ArmorEntityModel;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
@@ -162,22 +153,10 @@ public class PlayerNameTagHooks {
    }
 
    public static void onPlayerEntityRendererContextBoolean(PlayerEntityRenderer playerEntityRenderer, Context context, boolean flag) {
-      List list = (List)ReflectionCache.getObjectByObjectLong(playerEntityRenderer, time2);
-      list.clear();
-      list.add(
-         new ArmorFeatureRenderer(
-            playerEntityRenderer,
-            new ArmorEntityModel(context.getPart(flag ? EntityModelLayers.PLAYER_SLIM_INNER_ARMOR : EntityModelLayers.PLAYER_INNER_ARMOR)),
-            new ArmorEntityModel(context.getPart(flag ? EntityModelLayers.PLAYER_SLIM_OUTER_ARMOR : EntityModelLayers.PLAYER_OUTER_ARMOR)),
-            context.getEquipmentRenderer()
-         )
-      );
-      list.add(new PlayerHeldItemFeatureRenderer(playerEntityRenderer));
-      list.add(new StuckArrowsFeatureRenderer(playerEntityRenderer, context));
-      list.add(new HeadFeatureRenderer(playerEntityRenderer, context.getEntityModels()));
-      list.add(new ElytraFeatureRenderer(playerEntityRenderer, context.getEntityModels(), context.getEquipmentRenderer()));
-      list.add(new TridentRiptideFeatureRenderer(playerEntityRenderer, context.getEntityModels()));
-      list.add(new StuckStingersFeatureRenderer(playerEntityRenderer, context));
+      // 1.21.11: armor rendering moved to the equipment/render-state model (armor-entity models and the
+      // PLAYER_*_ARMOR model layers are gone). This refit of the player renderer's feature list only ever
+      // ran from the EntityRenderManager.render hook (method_3954 -> method_72976), which is not installed
+      // on 1.21.11, so the body is intentionally left as a no-op.
    }
 
    private static void update() {

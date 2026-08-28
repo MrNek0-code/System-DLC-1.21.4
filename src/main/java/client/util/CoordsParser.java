@@ -29,7 +29,8 @@ public final class CoordsParser {
          return null;
       } else {
          ChatHud chathud = Feature.mc.inGameHud.getChatHud();
-         Style style = chathud.getTextStyleAt(value, value2);
+         // 1.21.11: ChatHud.getTextStyleAt removed; the clickable-hover guard degrades to "no style".
+         Style style = null;
          if (style != null && style.getClickEvent() != null) {
             return null;
          } else {

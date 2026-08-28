@@ -14,7 +14,7 @@ import client.util.UnsafeAccess;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerPosition;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.text.Text;
@@ -157,16 +157,16 @@ public class AutoLeave extends Module {
                   if (true) {
                      playerpositionlooks2cpacket1 = playerpositionlooks2cpacket;
 
-                     PlayerPosition playerposition = playerpositionlooks2cpacket1.change();
+                     EntityPosition entityposition = playerpositionlooks2cpacket1.comp_3228();
                      playerpositionlooks2cpacket1 = playerpositionlooks2cpacket;
 
-                     Set set = playerpositionlooks2cpacket1.relatives();
+                     Set set = playerpositionlooks2cpacket1.comp_3229();
                      double d8 = this.player().getX();
                      double d9 = this.player().getY();
                      double d0 = this.player().getZ();
-                     double d1 = set.contains(PositionFlag.X) ? d8 + playerposition.position().x : playerposition.position().x;
-                     double d2 = set.contains(PositionFlag.Y) ? d9 + playerposition.position().y : playerposition.position().y;
-                     double d3 = set.contains(PositionFlag.Z) ? d0 + playerposition.position().z : playerposition.position().z;
+                     double d1 = set.contains(PositionFlag.X) ? d8 + entityposition.comp_3148().x : entityposition.comp_3148().x;
+                     double d2 = set.contains(PositionFlag.Y) ? d9 + entityposition.comp_3148().y : entityposition.comp_3148().y;
+                     double d3 = set.contains(PositionFlag.Z) ? d0 + entityposition.comp_3148().z : entityposition.comp_3148().z;
                      double d4 = d1 - d8;
                      double d5 = d2 - d9;
                      double d6 = d3 - d0;

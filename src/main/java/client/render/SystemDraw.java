@@ -31,7 +31,7 @@ public final class SystemDraw {
    public static final Identifier QUADS_ALWAYS_ID = Identifier.of("systemdlcrecovered", "pipeline/quads_always");
    public static final Identifier QUADS_LEQUAL_ID = Identifier.of("systemdlcrecovered", "pipeline/quads_lequal");
 
-   public static final RenderPipeline LINES_ALWAYS = RenderPipeline.builder(RenderPipelines.POSITION_COLOR_SNIPPET)
+   public static final RenderPipeline LINES_ALWAYS = RenderPipeline.builder(RenderPipelines.RENDERTYPE_LINES_SNIPPET)
       .withLocation(LINES_ALWAYS_ID)
       .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.DrawMode.LINES)
       .withDepthTestFunction(DepthTestFunction.ALWAYS)
@@ -40,7 +40,7 @@ public final class SystemDraw {
       .withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA))
       .build();
 
-   public static final RenderPipeline LINES_LEQUAL = RenderPipeline.builder(RenderPipelines.POSITION_COLOR_SNIPPET)
+   public static final RenderPipeline LINES_LEQUAL = RenderPipeline.builder(RenderPipelines.RENDERTYPE_LINES_SNIPPET)
       .withLocation(LINES_LEQUAL_ID)
       .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.DrawMode.LINES)
       .withDepthTestFunction(DepthTestFunction.LEQUAL)
@@ -104,6 +104,14 @@ public final class SystemDraw {
       }
    }
 
+   /** Replacement for the removed {@code RenderLayer.getEntityTranslucent(Identifier)} factory. */
+   public static RenderLayer entityTranslucent(Identifier textureId) {
+      return RenderLayer.of(
+         "systemdlc_entity_translucent",
+         RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).texture("Sampler0", textureId).build()
+      );
+   }
+
    /** Replacement for the old {@code BufferRenderer.drawWithGlobalProgram(builder.end())}. */
    public static void drawColored(BufferBuilder builder, boolean throughWalls) {
       if (builder == null || !builder.building) {
@@ -116,7 +124,7 @@ public final class SystemDraw {
          return;
       }
 
-      RenderLayer layer = drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINES
+      RenderLayer layer = drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINE_STRIP
          || drawMode == VertexFormat.DrawMode.LINE_STRIP
          ? lines(throughWalls)
          : quads(throughWalls);
@@ -151,5 +159,18 @@ public final class SystemDraw {
    private static void line(net.minecraft.client.render.VertexConsumer consumer, org.joml.Matrix4f matrix, double x1, double y1, double z1, double x2, double y2, double z2, float red, float green, float blue, float alpha, float lineWidth, float nx, float ny, float nz) {
       consumer.vertex(matrix, (float)x1, (float)y1, (float)z1).color(red, green, blue, alpha).normal(nx, ny, nz).lineWidth(lineWidth);
       consumer.vertex(matrix, (float)x2, (float)y2, (float)z2).color(red, green, blue, alpha).normal(nx, ny, nz).lineWidth(lineWidth);
+   }
+
+   /** Replacement for the removed {@code VertexRendering.drawVector}: a direction line from {@code (x,y,z)} to {@code (x+dx, y+dy, z+dz)}. */
+   public static void drawVector(net.minecraft.client.render.VertexConsumer consumer, org.joml.Matrix4f matrix, float x, float y, float z, double dx, double dy, double dz, int argbColor, float lineWidth) {
+      float a = (argbColor >> 24 & 0xFF) / 255.0F;
+      float r = (argbColor >> 16 & 0xFF) / 255.0F;
+      float g = (argbColor >> 8 & 0xFF) / 255.0F;
+      float b = (argbColor & 0xFF) / 255.0F;
+      float len = (float)Math.sqrt(dx * dx + dy * dy + dz * dz);
+      float nx = len > 0.001F ? (float)(dx / len) : 1.0F;
+      float ny = len > 0.001F ? (float)(dy / len) : 0.0F;
+      float nz = len > 0.001F ? (float)(dz / len) : 0.0F;
+      line(consumer, matrix, x, y, z, x + dx, y + dy, z + dz, r, g, b, a, lineWidth, nx, ny, nz);
    }
 }

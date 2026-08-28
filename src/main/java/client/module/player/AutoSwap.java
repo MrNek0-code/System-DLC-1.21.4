@@ -912,7 +912,7 @@ public class AutoSwap extends Module {
          return false;
       } else {
          Input input = this.clientPlayer().input;
-         if (input == null || input.movementForward == 0.0F && input.movementSideways == 0.0F) {
+         if (input == null || input.movementVector.x == 0.0F && input.movementVector.y == 0.0F) {
             return this.options() != null && this.options().jumpKey.isPressed() ? true : this.player().isSprinting();
          } else {
             return true;

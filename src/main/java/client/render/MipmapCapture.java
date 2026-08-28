@@ -44,7 +44,7 @@ public final class MipmapCapture {
             if (i > 0 && j > 0) {
                boolean flagx = false;
                if (simpleFramebuffer == null) {
-                  simpleFramebuffer = new SimpleFramebuffer(i, j, false);
+                  simpleFramebuffer = new SimpleFramebuffer("systemdlc_mipmap", i, j, false);
                   onSimpleFramebuffer(simpleFramebuffer);
                   value2 = i;
                   value3 = j;

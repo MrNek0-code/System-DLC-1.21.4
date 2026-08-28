@@ -115,7 +115,7 @@ public final class PlayerOutlineEffect {
 
    private static SimpleFramebuffer getSimpleFramebufferBySimpleFramebufferBooleanIntInt(SimpleFramebuffer simpleFramebuffer, boolean flag, int count, int count2) {
       if (simpleFramebuffer == null) {
-         SimpleFramebuffer simpleframebuffer = new SimpleFramebuffer(count, count2, flag);
+         SimpleFramebuffer simpleframebuffer = new SimpleFramebuffer("systemdlc_outline", count, count2, flag);
          onSimpleFramebuffer(simpleframebuffer);
          return simpleframebuffer;
       } else {

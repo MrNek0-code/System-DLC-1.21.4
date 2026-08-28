@@ -52,7 +52,7 @@ public final class BoxGlowEffect {
 
    private static void onIntInt(int count, int count2) {
       if (simpleFramebuffer == null) {
-         simpleFramebuffer = new SimpleFramebuffer(count, count2, false);
+         simpleFramebuffer = new SimpleFramebuffer("systemdlc_boxglow", count, count2, false);
          onSimpleFramebuffer(simpleFramebuffer);
       } else if (simpleFramebuffer.textureWidth != count || simpleFramebuffer.textureHeight != count2) {
          simpleFramebuffer.resize(count, count2);
@@ -60,7 +60,7 @@ public final class BoxGlowEffect {
       }
 
       if (simpleFramebuffer2 == null) {
-         simpleFramebuffer2 = new SimpleFramebuffer(count, count2, false);
+         simpleFramebuffer2 = new SimpleFramebuffer("systemdlc_boxglow2", count, count2, false);
          onSimpleFramebuffer(simpleFramebuffer2);
       } else if (simpleFramebuffer2.textureWidth != count || simpleFramebuffer2.textureHeight != count2) {
          simpleFramebuffer2.resize(count, count2);

@@ -57,8 +57,8 @@ public class NoWeb extends Module {
    }
 
    public double[] getDoubleArrayByDouble(double value) {
-      float f = this.clientPlayer().input.movementForward;
-      float f1 = this.clientPlayer().input.movementSideways;
+      float f = this.clientPlayer().input.movementVector.y;
+      float f1 = this.clientPlayer().input.movementVector.x;
       float f2 = this.clientPlayer().getYaw();
       if (f != 0.0F) {
          if (f1 > 0.0F) {

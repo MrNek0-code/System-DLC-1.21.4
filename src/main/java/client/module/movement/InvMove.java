@@ -168,7 +168,7 @@ public class InvMove extends Module {
    private boolean check4() {
       if (this.player() != null && this.clientPlayer() != null) {
          Input input = this.clientPlayer().input;
-         if (input == null || input.movementForward == 0.0F && input.movementSideways == 0.0F) {
+         if (input == null || input.movementVector.x == 0.0F && input.movementVector.y == 0.0F) {
             if (this.player().isSprinting()) {
                return true;
             } else if (this.client() != null && this.client().getWindow() != null && this.options() != null) {
@@ -279,7 +279,7 @@ public class InvMove extends Module {
    private boolean check6() {
       if (this.player() != null && this.clientPlayer() != null) {
          Input input = this.clientPlayer().input;
-         return input == null || input.movementForward == 0.0F && input.movementSideways == 0.0F ? this.player().isSprinting() : true;
+         return input == null || input.movementVector.x == 0.0F && input.movementVector.y == 0.0F ? this.player().isSprinting() : true;
       } else {
          return false;
       }

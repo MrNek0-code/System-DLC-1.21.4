@@ -50,7 +50,7 @@ public final class BlurEffect {
 
    private static SimpleFramebuffer getSimpleFramebufferBySimpleFramebufferIntInt(SimpleFramebuffer simpleFramebuffer, int count, int count2) {
       if (simpleFramebuffer == null) {
-         simpleFramebuffer = new SimpleFramebuffer(count2, count, false);
+         simpleFramebuffer = new SimpleFramebuffer("systemdlc_blur", count2, count, false);
       } else {
          if (simpleFramebuffer.textureWidth == count2 && simpleFramebuffer.textureHeight == count) {
             return simpleFramebuffer;

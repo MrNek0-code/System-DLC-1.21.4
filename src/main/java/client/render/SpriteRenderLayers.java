@@ -17,6 +17,6 @@ public class SpriteRenderLayers {
       getInjectPoint = InjectPoint.REPLACE
    )
    public static RenderLayer getRenderLayerBySpriteIdentifierFunction(SpriteIdentifier spriteIdentifier, Function function2) {
-      return IconRenderFlag.isFlag() ? RenderLayer.getEntityTranslucent(spriteIdentifier.getAtlasId()) : (RenderLayer)HandleInvoker.getObjectByObjectArray2(spriteIdentifier, function2);
+      return IconRenderFlag.isFlag() ? SystemDraw.entityTranslucent(spriteIdentifier.getAtlasId()) : (RenderLayer)HandleInvoker.getObjectByObjectArray2(spriteIdentifier, function2);
    }
 }

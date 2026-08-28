@@ -56,7 +56,7 @@ public class Speed extends Module {
    }
 
    private boolean check3() {
-      return this.clientPlayer().input.movementForward != 0.0 || this.clientPlayer().input.movementSideways != 0.0;
+      return this.clientPlayer().input.movementVector.y != 0.0F || this.clientPlayer().input.movementVector.x != 0.0F;
    }
 
    private double[] getDoubleArrayByVec3dDoubleVec3d(Vec3d vec3d, double value, Vec3d vec3d2) {

@@ -19,7 +19,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
@@ -355,9 +355,9 @@ public class HeldItemHooks {
                   );
                }
 
-               ModelTransformationMode modeltransformationmode = flag3
-                  ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND
-                  : ModelTransformationMode.FIRST_PERSON_LEFT_HAND;
+               ItemDisplayContext modeltransformationmode = flag3
+                  ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                  : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
                heldItemRenderer.renderItem(abstractClientPlayerEntity, itemStack, modeltransformationmode, !flag3, matrixStack, vertexConsumerProvider, count);
                if (isViewModelBoolean(viewmodel, flag3)) {
 

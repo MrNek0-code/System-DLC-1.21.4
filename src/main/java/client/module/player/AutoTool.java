@@ -13,9 +13,9 @@ import net.minecraft.client.util.InputUtil.Key;
 import net.minecraft.client.util.InputUtil.Type;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.HoeItem;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.ShovelItem;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.hit.BlockHitResult;
@@ -126,8 +126,9 @@ public class AutoTool extends Module {
          Item item = itemStack.getItem();
          if (item instanceof AxeItem) {
             return blockState.isIn(BlockTags.AXE_MINEABLE);
-         } else if (item instanceof PickaxeItem) {
-            return blockState.isIn(BlockTags.PICKAXE_MINEABLE);
+         } else if (itemStack.get(DataComponentTypes.TOOL) != null && blockState.isIn(BlockTags.PICKAXE_MINEABLE)) {
+            // 1.21.5+: PickaxeItem removed; pickaxes are identified via the TOOL component.
+            return true;
          } else if (item instanceof ShovelItem) {
             return blockState.isIn(BlockTags.SHOVEL_MINEABLE);
          } else {

@@ -240,7 +240,7 @@ public class ChamsRenderHooks {
                   identifier = (Identifier)function.apply(object);
                }
 
-               VertexConsumer vertexconsumer1 = ItemRenderer.getArmorGlintConsumer(vertexConsumerProvider, RenderLayer.getEntityTranslucent(identifier), flag1);
+               VertexConsumer vertexconsumer1 = ItemRenderer.getItemGlintConsumer(vertexConsumerProvider, SystemDraw.entityTranslucent(identifier), flag1, false);
                model2.render(matrixStack, vertexconsumer1, count, i, k);
                flag1 = false;
             }
@@ -250,7 +250,7 @@ public class ChamsRenderHooks {
                Object object1 = constructor2.newInstance(armortrim, layerType, registryKey);
                Sprite sprite = (Sprite)function1.apply(object1);
                VertexConsumer vertexconsumer = sprite.getTextureSpecificVertexConsumer(
-                  vertexConsumerProvider.getBuffer(RenderLayer.getEntityTranslucent(TexturedRenderLayers.ARMOR_TRIMS_ATLAS_TEXTURE))
+                  vertexConsumerProvider.getBuffer(TexturedRenderLayers.ARMOR_TRIMS_RENDER_LAYER)
                );
                model2.render(matrixStack, vertexconsumer, count, i, getIntByInt(-1));
             }
