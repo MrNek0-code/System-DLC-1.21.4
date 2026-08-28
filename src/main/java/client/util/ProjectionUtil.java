@@ -1,6 +1,5 @@
 package client.util;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
@@ -82,8 +81,8 @@ public final class ProjectionUtil {
    }
 
    public static void setVec3d(Vec3d vec3d2) {
-      matrix4f.set(RenderSystem.getProjectionMatrix());
-      matrix4f2.set(RenderSystem.getModelViewMatrix());
+      // 1.21.11: RenderSystem.getProjectionMatrix/getModelViewMatrix removed; this cache had no
+      // external callers left, so the matrices stay identity (class kept for compatibility).
       vec3d = vec3d2;
       flag = true;
    }

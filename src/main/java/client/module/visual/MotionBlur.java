@@ -3,21 +3,15 @@ package client.module.visual;
 import client.concurrent.ResourceManagerHooks;
 import client.module.Category;
 import client.module.Module;
-import client.render.ShaderCache;
-import client.render.ShaderUniforms;
 import client.setting.BooleanSetting;
 import client.setting.Setting;
 import client.setting.SliderSetting;
 import client.util.DisplayInfo;
-import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.ShaderLoader;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.DefaultFramebufferSet;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
@@ -26,9 +20,6 @@ import org.joml.Vector3f;
 
 public class MotionBlur extends Module {
    private static final Identifier identifier = Identifier.ofVanilla("motion_blur");
-   private static final ShaderProgramKey shaderProgramKey = ShaderCache.getShaderProgramKeyByStringVertexFormatDefines(
-      "motion_blur", VertexFormats.POSITION, Defines.EMPTY
-   );
    private static final Matrix4f matrix4f = new Matrix4f();
    private static final Matrix4f matrix4f2 = new Matrix4f();
    private static final Vector3f vector3f = new Vector3f();
@@ -186,47 +177,16 @@ public class MotionBlur extends Module {
                if (shaderloader != null) {
                   PostEffectProcessor posteffectprocessor = getPostEffectProcessorByShaderLoader(shaderloader);
                   if (posteffectprocessor != null) {
-                     ShaderProgram shaderprogram = shaderloader.getOrCreateProgram(shaderProgramKey);
-                     if (shaderprogram != null) {
-                        Matrix4f matrix4fx = matrix4f5.set(matrix4f).invert();
-                        String s = "MvInverse";
-                        ShaderUniforms.onStringMatrix4fShaderProgram(s, matrix4fx, shaderprogram);
-                        Matrix4f matrix4f1 = matrix4f5.set(matrix4f2).invert();
-                        String s1 = "ProjInverse";
-                        ShaderUniforms.onStringMatrix4fShaderProgram(s1, matrix4f1, shaderprogram);
-                        Matrix4f matrix4f2x = matrix4f3;
-                        String s2 = "PrevModelView";
-                        ShaderUniforms.onStringMatrix4fShaderProgram(s2, matrix4f2x, shaderprogram);
-                        Matrix4f matrix4f3x = matrix4f4;
-                        String s3 = "PrevProjection";
-                        ShaderUniforms.onStringMatrix4fShaderProgram(s3, matrix4f3x, shaderprogram);
-                        float f2 = vector3f.z;
-                        float f1 = vector3f.y;
-                        float f = vector3f.x;
-                        String s4 = "CameraPos";
-                        ShaderUniforms.onShaderProgramFloatStringFloatFloat(shaderprogram, f1, s4, f2, f);
-                        float f5 = vector3f2.z;
-                        float f4 = vector3f2.y;
-                        float f3 = vector3f2.x;
-                        String s5 = "PrevCameraPos";
-                        ShaderUniforms.onShaderProgramFloatStringFloatFloat(shaderprogram, f4, s5, f5, f3);
-                        float f6 = getFloat();
-                        String s6 = "Strength";
-                        ShaderUniforms.onFloatShaderProgramString(f6, shaderprogram, s6);
-                        int i = value236;
-                        String s7 = "Samples";
-                        ShaderUniforms.onShaderProgramIntString(shaderprogram, i, s7);
-                        int j = flag3 ? 1 : 0;
-                        String s8 = "Centered";
-                        ShaderUniforms.onShaderProgramIntString(shaderprogram, j, s8);
-                        int k = flag2 ? 1 : 0;
-                        String s9 = "UseDepth";
-                        ShaderUniforms.onShaderProgramIntString(shaderprogram, k, s9);
-
+                        // 1.21.11 port: pre-render uniform uploads (MvInverse/ProjInverse/Prev*/CameraPos/
+                        // Strength/Samples/Centered/UseDepth) went through ShaderLoader.getOrCreateProgram,
+                        // which no longer exists. The post effect renders with JSON-declared defaults
+                        // (identity reprojection) for now; per-frame uniforms need the
+                        // DynamicUniformStorage slice path (see PORTING_NOTES). Prev-frame matrices are still
+                        // captured in onMatrix4fObjectAllocatorMatrix4fCamera above.
+                        
                         try {
                            posteffectprocessor.render(framebuffer, objectallocator);
                         } catch (Throwable throwable) {
-                        }
                      }
                   }
                }

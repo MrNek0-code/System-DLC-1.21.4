@@ -14,7 +14,6 @@ import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -22,9 +21,7 @@ import net.minecraft.client.util.Window;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.lwjgl.glfw.GLFWNativeWin32;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL32;
 
 public final class OverlayFramebuffers extends Feature {
    private static SimpleFramebuffer simpleFramebuffer;
@@ -76,7 +73,7 @@ public final class OverlayFramebuffers extends Feature {
          try {
             if (simpleFramebuffer2 == null) {
                simpleFramebuffer2 = new SimpleFramebuffer("systemdlc_overlay", value236, value237, true);
-               simpleFramebuffer2.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+// 1.21.11: setClearColor removed - SimpleFramebuffer starts cleared
             } else {
                simpleFramebuffer2.resize(value236, value237);
             }
@@ -114,7 +111,7 @@ public final class OverlayFramebuffers extends Feature {
                               } catch (Throwable throwable1) {
                               } finally {
                                  try {
-                                    mc.getFramebuffer().endWrite();
+// 1.21.11: Framebuffer.endWrite removed
                                  } catch (Throwable throwable) {
                                  }
                               }
@@ -149,8 +146,7 @@ public final class OverlayFramebuffers extends Feature {
             Framebuffer framebuffer1 = framebuffer;
 
             try {
-               framebufferx.clear();
-               framebufferx.beginWrite(true);
+// 1.21.11: clear/beginWrite removed - the screen renders to the current target
                framebuffer = framebufferx;
                screen2.render(drawContext, count, count2, value);
                drawContext.draw();
@@ -160,8 +156,9 @@ public final class OverlayFramebuffers extends Feature {
             }
 
             try {
-               simpleFramebuffer.beginWrite(true);
-               onInt(framebufferx.getColorAttachment());
+// 1.21.11: Framebuffer.beginWrite/endWrite removed (GpuTexture era) - the StreamBypass
+// native overlay cannot capture the frame without a command encoder.
+// onInt(framebufferx.getColorAttachment());
             } catch (Throwable throwable) {
             }
          }
@@ -169,12 +166,11 @@ public final class OverlayFramebuffers extends Feature {
    }
 
    private static void onMatrix4fStack(Matrix4fStack matrix4fStack) {
-      if (flag && projectionType != null) {
-         RenderSystem.setProjectionMatrix(matrix4f, projectionType);
-         matrix4fStack.set(matrix4f2);
-
-         try {
-            StreamBypass.update12();
+if (flag && projectionType != null) {
+// 1.21.11: RenderSystem.setProjectionMatrix now takes a GpuBufferSlice and the global
+// model-view stack is gone; the StreamBypass projection restore degrades to a no-op.
+try {
+StreamBypass.update12();
          } catch (Throwable throwable) {
          }
       }
@@ -192,25 +188,15 @@ public final class OverlayFramebuffers extends Feature {
    }
 
    private static void onFramebufferIntInt(Framebuffer framebuffer, int count, int count2) {
-      mc.getFramebuffer().endWrite();
-      update3();
-      RenderSystem.backupProjectionMatrix();
-      Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
-      matrix4fstack.pushMatrix();
-
-      try {
-         RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, 1.0F, 0.0F, 1.0F, -1.0F, 1.0F), ProjectionType.ORTHOGRAPHIC);
-         matrix4fstack.identity();
-         BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-         bufferbuilder.vertex(0.0F, 0.0F, 0.0F).texture(0.0F, 0.0F);
-         bufferbuilder.vertex(1.0F, 0.0F, 0.0F).texture(1.0F, 0.0F);
-         bufferbuilder.vertex(1.0F, 1.0F, 0.0F).texture(1.0F, 1.0F);
-         bufferbuilder.vertex(0.0F, 1.0F, 0.0F).texture(0.0F, 1.0F);
-         SystemDraw.drawColored(bufferbuilder, true);
-      } finally {
-         matrix4fstack.popMatrix();
-         RenderSystem.restoreProjectionMatrix();
-      }
+// 1.21.11: backup/restoreProjectionMatrix + model-view stack removed; the overlay blit
+// quad is drawn with the current global state instead of a swapped ortho projection.
+update3();
+BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+bufferbuilder.vertex(0.0F, 0.0F, 0.0F).texture(0.0F, 0.0F);
+bufferbuilder.vertex(1.0F, 0.0F, 0.0F).texture(1.0F, 0.0F);
+bufferbuilder.vertex(1.0F, 1.0F, 0.0F).texture(1.0F, 1.0F);
+bufferbuilder.vertex(0.0F, 1.0F, 0.0F).texture(0.0F, 1.0F);
+SystemDraw.drawColored(bufferbuilder, true);
    }
 
    public static Framebuffer getFramebuffer3() {
@@ -221,17 +207,9 @@ public final class OverlayFramebuffers extends Feature {
       SimpleFramebuffer simpleframebuffer = getSimpleFramebufferByIntIntInt(value235, count, count2);
       if (simpleframebuffer != null) {
          value235 = (value235 + 1) % simpleFramebufferArray.length;
-         simpleframebuffer.beginWrite(true);
-         mc.getFramebuffer().draw(count, count2);
-         long i = 0L;
-
-         try {
-            i = GL32.glFenceSync(37143, 0);
-            GL11.glFlush();
-         } catch (Throwable throwable) {
-         }
-
-         Boot.sbPublish(simpleframebuffer.getColorAttachment(), i);
+         // 1.21.11: beginWrite + Framebuffer.draw(II) removed - the frame copy into the
+         // publish buffer needs a command encoder (Tier-1); sbPublish still receives the texture.
+         Boot.sbPublish(simpleframebuffer.getColorAttachment(), 0L);
       }
    }
 
@@ -243,7 +221,7 @@ public final class OverlayFramebuffers extends Feature {
          try {
             if (simpleframebuffer == null) {
                simpleframebuffer = new SimpleFramebuffer("systemdlc_overlay2", count2, count3, false);
-               simpleframebuffer.setClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+               // 1.21.11: setClearColor removed
             } else {
                simpleframebuffer.resize(count2, count3);
             }
@@ -258,10 +236,9 @@ public final class OverlayFramebuffers extends Feature {
 
    public static void update5() {
       if (StreamBypass.getStreamBypass() != null) {
-         matrix4f.set(RenderSystem.getProjectionMatrix());
-         matrix4f2.set(RenderSystem.getModelViewStack());
-         projectionType = RenderSystem.getProjectionType();
-         flag = true;
+// 1.21.11: projection/model-view getters removed; captured matrices stay identity.
+projectionType = ProjectionType.PERSPECTIVE;
+flag = true;
       }
    }
 
@@ -272,7 +249,7 @@ public final class OverlayFramebuffers extends Feature {
          try {
             if (simpleFramebuffer == null) {
                simpleFramebuffer = new SimpleFramebuffer("systemdlc_overlay3", count, count2, true);
-               simpleFramebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+// 1.21.11: setClearColor removed - SimpleFramebuffer starts cleared
             } else {
                simpleFramebuffer.resize(count, count2);
             }
@@ -288,40 +265,24 @@ public final class OverlayFramebuffers extends Feature {
    }
 
    private static void onFramebufferWindow(Framebuffer framebuffer3, Window window) {
-      StreamBypass.setFlag2();
-      framebuffer3.clear();
-      framebuffer3.beginWrite(true);
-      RenderSystem.backupProjectionMatrix();
-      Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
-      matrix4fstack.pushMatrix();
+StreamBypass.setFlag2();
+// 1.21.11: clear/beginWrite/setTexFilter + projection/model-view stack swapping are all
+// removed in the GpuTexture era. The StreamBypass GUI pass renders with the current global
+// state (no ortho swap, no filter toggling); frame capture needs an encoder (Tier-1).
+try {
+update2();
+framebuffer2 = mc.getFramebuffer();
+framebuffer = framebuffer3;
 
-      try {
-         update2();
-         framebuffer2 = mc.getFramebuffer();
-         framebuffer = framebuffer3;
-         framebuffer2.setTexFilter(9729);
-
-         try {
-            onMatrix4fStack(matrix4fstack);
-            Matrix4f matrix4fx = new Matrix4f().setOrtho(0.0F, window.getScaledWidth(), window.getScaledHeight(), 0.0F, 1000.0F, 21000.0F);
-            RenderSystem.setProjectionMatrix(matrix4fx, ProjectionType.ORTHOGRAPHIC);
-            matrix4fstack.translation(0.0F, 0.0F, -11000.0F);
-            DiffuseLighting.enableGuiDepthLighting();
-            StreamBypass.update11();
-         } finally {
-            framebuffer = null;
-
-            try {
-               framebuffer2.setTexFilter(9728);
-            } catch (Throwable throwable) {
-            }
-
-            framebuffer2 = null;
-         }
-      } finally {
-         update3();
-         matrix4fstack.popMatrix();
-         RenderSystem.restoreProjectionMatrix();
-      }
+try {
+onMatrix4fStack(null);
+StreamBypass.update11();
+} finally {
+framebuffer = null;
+framebuffer2 = null;
+}
+} finally {
+update3();
+}
    }
 }

@@ -4,7 +4,6 @@ import client.module.Feature;
 import client.module.visual.ViewModel;
 import client.render.PixelReader;
 import client.render.PlayerOutlineEffect;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.screen.ChatScreen;
 import org.joml.Matrix4f;
@@ -257,7 +256,11 @@ public final class ViewModelController {
       if (this.flag2) {
          ViewModelTransform viewmodeltransform = flag ? this.viewModelTransform : this.viewModelTransform2;
          if (viewmodeltransform.time != this.time && Feature.mc != null && Feature.mc.getWindow() != null) {
-            Matrix4f matrix4f = viewmodeltransform.matrix4f.set(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix()).mul(matrix4f2);
+// 1.21.11: global matrix getters removed - rebuild projection*view from the game renderer state
+            Matrix4f matrix4f = viewmodeltransform.matrix4f
+               .set(Feature.mc.gameRenderer.getProjectionMatrix(1.0F))
+               .mul(new Matrix4f().rotation(Feature.mc.gameRenderer.getCamera().getRotation()))
+               .mul(matrix4f2);
             float f = viewmodeltransform.smoothFloat3.getValue2();
             float f1 = getFloatByBoolean4(flag);
             float f2 = value2 + f1 + f * ((flag ? 0.5F : -0.5F) - f1);

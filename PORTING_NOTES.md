@@ -139,3 +139,42 @@ javadoc maven.fabricmc.net). Поэтому `DataComponentTypes.POTION_CONTENTS/
   (setShaderTexture ×2), SkyShader, TargetESP (ShaderProgram + POSITION_TEXTURE_COLOR), Trajectories, CrosshairTextures,
   OverlayFramebuffers, ProjectionUtil, ViewModelController, ColorPicker; RenderSystem-остатки: setShader×13,
   setProjectionMatrix×5, getProjectionMatrix×4, getModelViewStack×4, backup/restoreProjectionMatrix×4, setShaderTexture×2.
+
+## 7. RenderSystem-остаток и Tier-1 разблокировки (день 3)
+
+### Сделано (коммит-батч)
+- **ShaderCache**: удалён `getShaderProgramKeyByStringVertexFormatDefines` (ShaderProgramKey в y11 отсутствует —
+  core-программы теперь RenderPipeline в коде). Гсon-методы `getStringByStringIdentifier`/`getObjectByStringClass` живы.
+- **ProjectionUtil**: `setVec3d` больше не читает глобальные матрицы (getters удалены); класс без внешних вызовов —
+  оставлен, кэш матриц вырожден.
+- **ViewModelController.onMatrix4fFloatFloatBoolean**: проекция×вид пересобираются из состояния игры:
+  `Feature.mc.gameRenderer.getProjectionMatrix(1.0F)` (жив в y11, method_74751) × `new Matrix4f().rotation(camera.getRotation())`.
+- **ColorPicker**: `RenderSystem.assertOnRenderThread()` вырезан (assert-утилита, вызывающий и так на render-потоке).
+- **MotionBlur**: `shaderloader.getOrCreateProgram(ShaderProgramKey)` мёртв → pre-render uniform-аплоады
+  (MvInverse/ProjInverse/Prev*/CameraPos/Strength/Samples/Centered/UseDepth) удалены; post-effect рендерится
+  с JSON-дефолтами (identity-репроекция ≈ слабый центр. блюр). Захват prev-матриц сохранён.
+- **OverlayFramebuffers** (StreamBypass нативный оверлей): beginWrite/endWrite/clear/setTexFilter/setClearColor/
+  `Framebuffer.draw(II)`/backup+restoreProjectionMatrix/getModelViewStack/getProjectionType — всё удалено в y11;
+  замещены no-op'ами с сохранением потока управления. Нативный путь и так гейтится `Boot.sbCreate` (Win32),
+  на не-Windows спит. Полный захват кадра требует encoder (Tier-1).
+
+### Tier-1 разблокировки (найдено в y11-маппингах, ещё не использовано)
+- **`DynamicUniformStorage(String name, int blockSize, int capacity)`** — публичный ctor; 
+  `write(DynamicUniformStorage.Uploadable)` → **GpuBufferSlice**; `Uploadable = void write(ByteBuffer)` (лямбда!).
+  ⇒ произвольные uniform-блоки std140 БЕЗ GpuDevice.
+- **`ProjectionMatrix2(String, nearZ, farZ, invertY).set(w,h)` → GpuBufferSlice** — официальный генератор ortho-слайса
+  (GUI-стиль); `RenderSystem.setProjectionMatrix(GpuBufferSlice, ProjectionType)` жив ⇒ свап проекции возможен!
+- **`VertexFormat.Builder.add(String, VertexFormatElement)`** жив ⇒ кастомные vertex-форматы
+  (атрибут-бейкинг uniform'ов: SkyShader/Trajectories_params как vertex-атрибуты, 4 вершины × N float).
+- **`PostEffectPass.render(state, Map targets, GpuBufferSlice)`** (method_62255) — динамические uniform'ы
+  post-эффектов через слайс; доступ к passes PostEffectProcessor'а — через accessor-mixin (полей в subset нет).
+- **`CommandEncoder.createRenderPass(Supplier<pipeline>, GpuTextureView, OptionalInt)`** (mapped!) — но инстанс
+  энкодера не выдаётся (GlBackend.commandEncoder — приватное поле, getter нет) ⇒ accessor-mixin на GlBackend.
+  Это откроет полный custom-RenderPass с `RenderPass.setUniform(String, GpuBufferSlice)` = 1:1 кастомные uniform'ы.
+- RenderPass.setUniform/setVertexBuffer(s)/setIndexBuffer/bindTexture/draw(Indexed)/enableScissor — mapped.
+
+### Остаток шейдер-кластера
+- SkyShader: NDC-квад + 15 uniform'ов (камера-базис 3×vec3, цвета, fov, speed/size/…) → атрибут-бейкинг или Tier-1.
+- Trajectories: FillColor/EdgeColor/ViewDir/IsDome/GlobalAlpha + dome-геометрия → тот же паттерн.
+- ~30 program-format vsh/fsh в assets/minecraft/shaders/core — большинству соответствуют уже переписанные
+  geometry-пути (rect/gradient/colorbox/huestrip/ring/svg/texture); остаток — sky/trajectories/motion_blur-смежные.

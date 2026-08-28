@@ -7,9 +7,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.stream.Collectors;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.ShaderProgramKey;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 
@@ -17,9 +14,8 @@ public class ShaderCache {
    private static final ResourceManager resourceManager = MinecraftClient.getInstance().getResourceManager();
    private static final Gson gson = new Gson();
 
-   public static ShaderProgramKey getShaderProgramKeyByStringVertexFormatDefines(String text, VertexFormat vertexFormat, Defines defines) {
-      return new ShaderProgramKey(Identifier.ofVanilla("core/" + text), vertexFormat, defines);
-   }
+   // 1.21.11: ShaderProgramKey is gone (core programs are now RenderPipeline objects built in code);
+   // the mod pipelines live in SystemShader/SystemDraw instead.
 
    public static String getStringByStringIdentifier(String text, Identifier identifier) {
       try {

@@ -19,7 +19,6 @@ import client.util.Easings;
 import client.util.Interpolation;
 import client.util.MathUtil;
 import client.util.ThemeColors;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.awt.Color;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -782,7 +781,7 @@ public class ColorPicker extends ButtonWidget {
          }
 
          byteBuffer.clear();
-         RenderSystem.assertOnRenderThread();
+         // 1.21.11: RenderSystem.assertOnRenderThread removed - caller is already on the render thread
          GL11.glReadPixels(k, l, 1, 1, 6408, 5121, byteBuffer);
          this.value315 = 0xFF000000 | (byteBuffer.get(0) & 255) << 16 | (byteBuffer.get(1) & 255) << 8 | byteBuffer.get(2) & 255;
       } catch (Throwable throwable) {
