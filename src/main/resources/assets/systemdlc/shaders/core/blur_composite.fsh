@@ -1,19 +1,14 @@
-#version 150
+#version 330
 
 uniform sampler2D BlurSampler;
 uniform sampler2D MainSampler;
-uniform float MixAmount;
-uniform float DimAmount;
 // Rounded-box маска в UV [0..1]. При пустом боксе (min>=max) блюр применяется
 // ко всему кадру.
-uniform vec4 BoxRect;
-uniform vec2 BoxRadius;
 // 1.0 — рисуем в оверлей StreamBypass: под нами нет сцены, поэтому отдаём
 // только размытие с альфой localMix, чтобы фон проявлялся плавно и не затирал
 // уже нарисованный HUD. 0.0 — обычный кадр, поведение прежнее.
-uniform float OverlayPass;
 
-in vec2 texCoord;
+in vec2 vUv;
 
 out vec4 fragColor;
 
@@ -26,6 +21,12 @@ float roundedBoxMask(vec2 uv, vec4 box, vec2 r) {
     float aa = max(fw.x, fw.y);
     return 1.0 - smoothstep(-aa, aa, dist);
 }
+
+#define MixAmount (vP0.x)
+#define DimAmount (vP0.y)
+#define OverlayPass (vP0.w)
+#define BoxRect (vP1)
+#define BoxRadius (vec2(vP2.x, vP2.y))
 
 void main() {
     vec3 sharp = texture(MainSampler, texCoord).rgb;

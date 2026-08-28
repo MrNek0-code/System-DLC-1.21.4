@@ -1,17 +1,18 @@
-#version 150
+#version 330
 
 uniform sampler2D InSampler;
-uniform vec2 InSize;
-uniform vec2 Direction;
-uniform float Radius;
 
-in vec2 texCoord;
+in vec2 vUv;
 
 out vec4 fragColor;
 
 // Separable 1D gaussian, 13 tap (центр + 6 симметричных пар).
 // Разложение 2D-гауссианы (35x35 таблично) в два прохода x/y даёт то же поле,
 // но 26 семплов вместо 1225. LINEAR-фильтр FBO + downsample добивают гладкость.
+
+#define Direction (vec2(vP0.x, vP0.y))
+#define Radius (vP0.z)
+#define InSize (vec2(vP1.x, vP1.y))
 
 void main() {
     // Radius 0 — режим копирования (слияние слоёв в источник блюра). Без этого

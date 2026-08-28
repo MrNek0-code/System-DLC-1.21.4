@@ -9,6 +9,8 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.Tessellator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -225,6 +227,83 @@ public final class SystemShader {
       net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
       return new org.joml.Matrix4f(client.gameRenderer.getProjectionMatrix(1.0F)).mul(view);
    }
+
+   // ------------------------------------------------------------------
+   // Fullscreen framebuffer passes (1.21.11 port of BlurEffect/BoxGlow/PlayerOutline)
+   //
+   // The old beginWrite/addSamplerTexture model became RenderSetup.texture(supplier) +
+   // outputTarget(OutputTarget). Pipelines are cached per name (compilation is keyed by
+   // pipeline instance); the RenderLayer wrapper is cheap enough to build per pass since
+   // samplers and the output target change between passes. Post passes do not blend.
+   // ------------------------------------------------------------------
+   private static final Map<String, RenderPipeline> FB_PIPELINES = new HashMap<>();
+
+   public static RenderLayer fbPass(
+      String name, int params, Map<String, Supplier<GpuTexture>> samplers, net.minecraft.client.render.OutputTarget target
+   ) {
+      RenderPipeline pipeline = FB_PIPELINES.get(name);
+      if (pipeline == null) {
+         RenderPipeline.Builder builder = RenderPipeline.builder()
+            .withLocation(Identifier.of("systemdlcrecovered", "pipeline/fb_" + name))
+            .withVertexShader(Identifier.of("systemdlc", "core/sprite"))
+            .withFragmentShader(Identifier.of("systemdlc", "core/" + name))
+            .withVertexFormat(spriteFormat(false, params), VertexFormat.DrawMode.QUADS)
+            .withDepthTestFunction(DepthTestFunction.ALWAYS)
+            .withDepthWrite(false)
+            .withCull(false)
+            .withBlend(new BlendFunction(SourceFactor.ONE, DestFactor.ZERO));
+
+         for (String sampler : samplers.keySet()) {
+            builder.withSampler(sampler);
+         }
+
+         pipeline = builder.build();
+         FB_PIPELINES.put(name, pipeline);
+      }
+
+      RenderSetup.Builder setup = RenderSetup.builder(pipeline);
+      Identifier fallback = Identifier.of("systemdlcrecovered", "textures/effect/fb");
+
+      for (Map.Entry<String, Supplier<GpuTexture>> entry : samplers.entrySet()) {
+         setup.texture(entry.getKey(), fallback, entry.getValue());
+      }
+
+      if (target != null) {
+         setup.outputTarget(target);
+      }
+
+      return RenderLayer.of("systemdlc_fb_" + name, setup.build());
+   }
+
+   /** Draws a fullscreen quad (NDC -1..1, UV 0..1) with the given params through the layer. */
+   public static void fullscreenQuad(int params, float[] p, RenderLayer layer) {
+      BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, spriteFormat(false, params));
+      builder.vertex(-1.0F, -1.0F, 0.0F).texture(0.0F, 0.0F);
+      if (params > 0) {
+         writeParams(builder, params, p);
+      }
+
+      builder.vertex(1.0F, -1.0F, 0.0F).texture(1.0F, 0.0F);
+      if (params > 0) {
+         writeParams(builder, params, p);
+      }
+
+      builder.vertex(1.0F, 1.0F, 0.0F).texture(1.0F, 1.0F);
+      if (params > 0) {
+         writeParams(builder, params, p);
+      }
+
+      builder.vertex(-1.0F, 1.0F, 0.0F).texture(0.0F, 1.0F);
+      if (params > 0) {
+         writeParams(builder, params, p);
+      }
+
+      BuiltBuffer buffer = builder.end();
+      if (buffer != null) {
+         layer.draw(buffer);
+      }
+   }
 }
+
 
 

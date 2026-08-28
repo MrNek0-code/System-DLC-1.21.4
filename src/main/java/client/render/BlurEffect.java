@@ -2,51 +2,20 @@ package client.render;
 
 import client.concurrent.ResourceManagerHooks;
 import client.module.client.StreamBypass;
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlUniform;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.VertexFormats;
-import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.render.RenderLayer;
 
 public final class BlurEffect {
-   private static final ShaderProgramKey shaderProgramKey = new ShaderProgramKey(Identifier.ofVanilla("core/blur"), VertexFormats.POSITION, Defines.EMPTY);
-   private static final ShaderProgramKey shaderProgramKey2 = new ShaderProgramKey(
-      Identifier.ofVanilla("core/blur_composite"), VertexFormats.POSITION, Defines.EMPTY
-   );
    private static final int value = 2;
    private static SimpleFramebuffer simpleFramebuffer;
    private static SimpleFramebuffer simpleFramebuffer2;
    private static SimpleFramebuffer simpleFramebuffer3;
-   private static ShaderProgram shaderProgram;
-   private static GlUniform glUniform;
-   private static GlUniform glUniform2;
-   private static GlUniform glUniform3;
-   private static ShaderProgram shaderProgram2;
-   private static GlUniform glUniform4;
-   private static GlUniform glUniform5;
-   private static GlUniform glUniform6;
-   private static GlUniform glUniform7;
-   private static GlUniform glUniform8;
 
    private BlurEffect() {
    }
 
-   private static void update() {
-      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION);
-      bufferbuilder.vertex(0.0F, 0.0F, 0.0F);
-      bufferbuilder.vertex(1.0F, 0.0F, 0.0F);
-      bufferbuilder.vertex(1.0F, 1.0F, 0.0F);
-      bufferbuilder.vertex(0.0F, 1.0F, 0.0F);
-      SystemDraw.drawColored(bufferbuilder, true);
-   }
 
    private static SimpleFramebuffer getSimpleFramebufferBySimpleFramebufferIntInt(SimpleFramebuffer simpleFramebuffer, int count, int count2) {
       if (simpleFramebuffer == null) {
@@ -90,37 +59,20 @@ public final class BlurEffect {
          simpleFramebuffer3 = null;
       }
 
-      shaderProgram = null;
-      glUniform = null;
-      glUniform2 = null;
-      glUniform3 = null;
-      shaderProgram2 = null;
-      glUniform4 = null;
-      glUniform5 = null;
-      glUniform6 = null;
-      glUniform7 = null;
-      glUniform8 = null;
    }
 
    private static void onSimpleFramebuffer(SimpleFramebuffer simpleFramebuffer) {
       PixelReader.onSimpleFramebuffer(simpleFramebuffer);
    }
 
-   private static void onFloatIntIntFloatFloatFloatFloat(float value, int count, int count2, float value2, float value3, float value4, float value5) {
-      if (glUniform6 != null) {
-         if (!(value5 <= 0.0F) && !(value2 <= 0.0F)) {
-            float f = 1.0F / count2;
-            float f1 = 1.0F / count;
-            glUniform6.set(value * f, 1.0F - (value4 + value2) * f1, (value + value5) * f, 1.0F - value4 * f1);
-            if (glUniform7 != null) {
-               glUniform7.set(value3 * f, value3 * f1);
-            }
-         } else {
-            glUniform6.set(0.0F, 0.0F, 0.0F, 0.0F);
-            if (glUniform7 != null) {
-               glUniform7.set(0.0F, 0.0F);
-            }
-         }
+   private static float[] getBoxParams(float value, int count, int count2, float value2, float value3, float value4, float value5) {
+      // BoxRect/BoxRadius for blur_composite (was GlUniform uploads; values 1:1)
+      if (!(value5 <= 0.0F) && !(value2 <= 0.0F)) {
+         float f = 1.0F / count2;
+         float f1 = 1.0F / count;
+         return new float[]{value * f, 1.0F - (value4 + value2) * f1, (value + value5) * f, 1.0F - value4 * f1, value3 * f, value3 * f1};
+      } else {
+         return new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F};
       }
    }
 
@@ -159,55 +111,24 @@ public final class BlurEffect {
             int i = framebuffer.textureHeight;
             if (i1 > 0 && i > 0) {
                if (!ResourceManagerHooks.isFlag4()) {
-                  ShaderProgram shaderprogram;
-                  ShaderProgram shaderprogram1;
-                  try {
-                     shaderprogram = minecraftclient.getShaderLoader().getOrCreateProgram(shaderProgramKey);
-                     shaderprogram1 = minecraftclient.getShaderLoader().getOrCreateProgram(shaderProgramKey2);
-                  } catch (Throwable throwable) {
-                     return;
-                  }
+                  onIntInt(i1, i);
+                  if (simpleFramebuffer != null && simpleFramebuffer2 != null && simpleFramebuffer3 != null) {
+                     // 1.21.11 port: beginWrite/addSamplerTexture/framebuffer.draw replaced by
+                     // outputTarget + sampler suppliers; Radius 0 = the fsh copy path.
+                     blurPass(framebuffer1, simpleFramebuffer, 0.0F, 0.0F, 0.0F);
+                     Framebuffer framebuffer3 = flag ? OverlayFramebuffers.getFramebuffer3() : null;
+                     if (framebuffer3 != null) {
+                        OverlayFramebuffers.update3();
+                        blurPass(framebuffer3, simpleFramebuffer, 0.0F, 0.0F, 0.0F);
+                     }
 
-                  if (shaderprogram != null && shaderprogram1 != null) {
-                     onIntInt(i1, i);
-                     if (simpleFramebuffer != null && simpleFramebuffer2 != null && simpleFramebuffer3 != null) {
-                        onShaderProgramShaderProgram(shaderprogram1, shaderprogram);
-                        simpleFramebuffer.beginWrite(true);
-                        framebuffer1.draw(i1, i);
-                        Framebuffer framebuffer3 = flag ? OverlayFramebuffers.getFramebuffer3() : null;
-                        if (framebuffer3 != null) {
-                           OverlayFramebuffers.update3();
-                           SimpleFramebuffer simpleframebuffer4 = simpleFramebuffer;
-                           int k1 = framebuffer3.getColorAttachment();
-                           float f2 = 0.0F;
-                           float f1 = 0.0F;
-                           float f = 0.0F;
-                           int j = k1;
-                           SimpleFramebuffer simpleframebuffer = simpleframebuffer4;
-                           onFloatFloatShaderProgramSimpleFramebufferFloatInt(f, f1, shaderprogram, simpleframebuffer, f2, j);
-                        }
-
-                        SimpleFramebuffer simpleframebuffer3 = simpleFramebuffer2;
-                        int j1 = simpleFramebuffer.getColorAttachment();
-                        float f4 = 0.0F;
-                        float f3 = 1.0F;
-                        int k = j1;
-                        SimpleFramebuffer simpleframebuffer1 = simpleframebuffer3;
-                        onFloatFloatShaderProgramSimpleFramebufferFloatInt(f3, f4, shaderprogram, simpleframebuffer1, value7, k);
-                        simpleframebuffer3 = simpleFramebuffer3;
-                        j1 = simpleFramebuffer2.getColorAttachment();
-                        float f6 = 1.0F;
-                        float f5 = 0.0F;
-                        int l = j1;
-                        SimpleFramebuffer simpleframebuffer2 = simpleframebuffer3;
-                        onFloatFloatShaderProgramSimpleFramebufferFloatInt(f5, f6, shaderprogram, simpleframebuffer2, value7, l);
-                        onIntFloatFloatFloatFloatFloatFloatShaderProgramIntFramebufferFloat(
-                           i, value, value2, value4, value8, value6, value5, shaderprogram1, i1, framebuffer, value3
-                        );
-                        if (StreamBypass.isFlag()) {
-                           OverlayFramebuffers.update2();
-                        }
-
+                     blurPass(simpleFramebuffer, simpleFramebuffer2, 1.0F, 0.0F, value7);
+                     blurPass(simpleFramebuffer2, simpleFramebuffer3, 0.0F, 1.0F, value7);
+                     onIntFloatFloatFloatFloatFloatFloatShaderProgramIntFramebufferFloat(
+                        i, value, value2, value4, value8, value6, value5, i1, framebuffer, value3
+                     );
+                     if (StreamBypass.isFlag()) {
+                        OverlayFramebuffers.update2();
                      }
                   }
                }
@@ -216,65 +137,41 @@ public final class BlurEffect {
       }
    }
 
-   private static void onShaderProgramShaderProgram(ShaderProgram shaderProgram3, ShaderProgram shaderProgram4) {
-      if (shaderProgram4 != shaderProgram) {
-         shaderProgram = shaderProgram4;
-         glUniform = shaderProgram4.getUniform("InSize");
-         glUniform2 = shaderProgram4.getUniform("Direction");
-         glUniform3 = shaderProgram4.getUniform("Radius");
-      }
 
-      if (shaderProgram3 != shaderProgram2) {
-         shaderProgram2 = shaderProgram3;
-         glUniform4 = shaderProgram3.getUniform("MixAmount");
-         glUniform5 = shaderProgram3.getUniform("DimAmount");
-         glUniform6 = shaderProgram3.getUniform("BoxRect");
-         glUniform7 = shaderProgram3.getUniform("BoxRadius");
-         glUniform8 = shaderProgram3.getUniform("OverlayPass");
-      }
-   }
-
-   private static void onFloatFloatShaderProgramSimpleFramebufferFloatInt(
-      float value, float value2, ShaderProgram shaderProgram, SimpleFramebuffer simpleFramebuffer, float value3, int count
-   ) {
-      simpleFramebuffer.beginWrite(false);
-      shaderProgram.addSamplerTexture("InSampler", count);
-      if (glUniform != null) {
-         glUniform.set((float)simpleFramebuffer.textureWidth, (float)simpleFramebuffer.textureHeight);
-      }
-
-      if (glUniform3 != null) {
-         glUniform3.set(value3 / 2.0F);
-      }
-
-      if (glUniform2 != null) {
-         glUniform2.set(value, value2);
-      }
-
-      update();
+   private static void blurPass(Framebuffer src, SimpleFramebuffer dst, float dirX, float dirY, float radius) {
+      RenderLayer renderlayer = SystemShader.fbPass(
+         "blur",
+         2,
+         java.util.Map.of("InSampler", (java.util.function.Supplier<com.mojang.blaze3d.textures.GpuTexture>)() -> src.getColorAttachment()),
+         new net.minecraft.client.render.OutputTarget("systemdlc_blur", () -> dst)
+      );
+      SystemShader.fullscreenQuad(
+         2, new float[]{dirX, dirY, radius, 0.0F, dst.textureWidth, dst.textureHeight, 0.0F, 0.0F}, renderlayer
+      );
    }
 
    private static void onIntFloatFloatFloatFloatFloatFloatShaderProgramIntFramebufferFloat(
-      int count, float value, float value2, float value3, float value4, float value5, float value6, ShaderProgram shaderProgram, int count2, Framebuffer framebuffer, float value7
+      int count, float value, float value2, float value3, float value4, float value5, float value6, int count2, Framebuffer framebuffer, float value7
    ) {
-      framebuffer.beginWrite(false);
-      shaderProgram.addSamplerTexture("BlurSampler", simpleFramebuffer3.getColorAttachment());
-      shaderProgram.addSamplerTexture("MainSampler", simpleFramebuffer.getColorAttachment());
-      if (glUniform4 != null) {
-         glUniform4.set(Math.clamp(value2, 0.0F, 1.0F));
-      }
-
-      if (glUniform5 != null) {
-         glUniform5.set(Math.clamp(value, 0.0F, 1.0F));
-      }
-
-      onFloatIntIntFloatFloatFloatFloat(value6, count, count2, value4, value3, value7, value5);
+      // 1.21.11 port: composite to the main framebuffer - MixAmount/DimAmount/OverlayPass as
+      // P0, BoxRect as P1, BoxRadius as P2 (see blur_composite.fsh defines).
+      float[] afloat = getBoxParams(value6, count, count2, value4, value3, value7, value5);
       boolean flag = StreamBypass.isFlag();
       boolean flag1 = value5 <= 0.0F || value4 <= 0.0F;
-      if (glUniform8 != null) {
-         glUniform8.set(flag ? 1.0F : 0.0F);
-      }
-
+      float[] af = new float[]{
+         Math.clamp(value2, 0.0F, 1.0F),
+         Math.clamp(value, 0.0F, 1.0F),
+         0.0F,
+         flag ? 1.0F : 0.0F,
+         afloat[0],
+         afloat[1],
+         afloat[2],
+         afloat[3],
+         afloat[4],
+         afloat[5],
+         0.0F,
+         0.0F
+      };
       if (flag) {
          if (flag1) {
             OverlayFramebuffers.update3();
@@ -282,12 +179,18 @@ public final class BlurEffect {
          }
       }
 
-      update();
-      if (flag) {
-         if (flag1) {
-         } else {
-         }
-      }
+      RenderLayer renderlayer = SystemShader.fbPass(
+         "blur_composite",
+         3,
+         java.util.Map.of(
+            "BlurSampler",
+            (java.util.function.Supplier<com.mojang.blaze3d.textures.GpuTexture>)() -> simpleFramebuffer3.getColorAttachment(),
+            "MainSampler",
+            (java.util.function.Supplier<com.mojang.blaze3d.textures.GpuTexture>)() -> simpleFramebuffer.getColorAttachment()
+         ),
+         null
+      );
+      SystemShader.fullscreenQuad(3, af, renderlayer);
    }
 
    public static void onFloatFloatFloat(float value, float value2, float value3) {
