@@ -7,6 +7,8 @@ import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import net.minecraft.client.render.BufferBuilder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -75,4 +77,65 @@ public final class SystemShader {
 
       return layer;
    }
+
+   // ------------------------------------------------------------------
+   // Sky effect (1.21.11 port of SkyShader's five core programs)
+   //
+   // The old uniforms (camera basis, colors, time, ...) ride as per-vertex attributes
+   // P0..P6 - constant across the 4-vertex quad, so interpolation is exact. The vertex
+   // shader is matrix-free (NDC passthrough), which also removes the old projection
+   // swap; the fog uniforms were never set from Java and are baked inert in the fsh.
+   // ------------------------------------------------------------------
+   private static final Map<String, RenderLayer> SKY_LAYERS = new HashMap<>();
+   private static final VertexFormatElement[] SKY_PARAMS = new VertexFormatElement[7];
+   public static final VertexFormat SKY_FORMAT;
+
+   static {
+      VertexFormat.Builder builder = VertexFormat.builder().add("Position", VertexFormatElement.POSITION);
+
+      for (int i = 0; i < SKY_PARAMS.length; i++) {
+         // id 10..16 sit above every vanilla element id; GENERIC usage keeps the attribute raw
+         SKY_PARAMS[i] = VertexFormatElement.register(10 + i, 4, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, i);
+         builder.add("P" + i, SKY_PARAMS[i]);
+      }
+
+      SKY_FORMAT = builder.build();
+   }
+
+   /** RenderLayer for one sky mode ("sky_nebula", "sky_aurora", "sky_stars", "sky_plasma", "sky_neon"). */
+   public static RenderLayer skyLayer(String name) {
+      RenderLayer layer = SKY_LAYERS.get(name);
+      if (layer == null) {
+         RenderPipeline pipeline = RenderPipeline.builder()
+            .withLocation(Identifier.of("systemdlcrecovered", "pipeline/" + name))
+            .withVertexShader(Identifier.of("systemdlc", "core/sky_screen"))
+            .withFragmentShader(Identifier.of("systemdlc", "core/" + name))
+            .withVertexFormat(SKY_FORMAT, VertexFormat.DrawMode.QUADS)
+            .withDepthTestFunction(DepthTestFunction.ALWAYS)
+            .withDepthWrite(false)
+            .withCull(false)
+            .withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA))
+            .build();
+         layer = RenderLayer.of("systemdlc_" + name, RenderSetup.builder(pipeline).build());
+         SKY_LAYERS.put(name, layer);
+      }
+
+      return layer;
+   }
+
+   /**
+    * Writes the 28 attribute floats (P0..P6) of one sky vertex into the current vertex.
+    * Layout: P0=(camRight, fov) P1=(camUp, time) P2=(camForward, speed) P3=(color.rgb, alpha)
+    * P4=(resolution.xy, scale, intensity) P5=(neonColor2.rgb, 0) P6=(neonColor3.rgb, 0).
+    */
+   public static void skyParams(BufferBuilder builder, float[] p) {
+      for (int i = 0; i < SKY_PARAMS.length; i++) {
+         long address = builder.beginElement(SKY_PARAMS[i]);
+
+         for (int j = 0; j < 4; j++) {
+            org.lwjgl.system.MemoryUtil.memPutFloat(address + j * 4L, p[i * 4 + j]);
+         }
+      }
+   }
 }
+

@@ -9,22 +9,15 @@ import client.setting.Setting;
 import client.setting.SliderSetting;
 import client.util.StringParts;
 import client.render.SystemDraw;
-import com.mojang.blaze3d.systems.ProjectionType;
-import com.mojang.blaze3d.systems.RenderSystem;
+import client.render.SystemShader;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.GlUniform;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
-import net.minecraft.util.Identifier;
-import org.joml.Matrix4f;
 
 public class SkyShader extends Module {
    private final ListSetting mode;
@@ -37,30 +30,6 @@ public class SkyShader extends Module {
    private final SliderSetting size;
    private final SliderSetting intensivnost;
    private final SliderSetting opacity;
-   private static final ShaderProgramKey shaderProgramKey = getShaderProgramKeyByString("core/sky_nebula");
-   private static final ShaderProgramKey shaderProgramKey2 = getShaderProgramKeyByString("core/sky_aurora");
-   private static final ShaderProgramKey shaderProgramKey3 = getShaderProgramKeyByString("core/sky_stars");
-   private static final ShaderProgramKey shaderProgramKey4 = getShaderProgramKeyByString("core/sky_plasma");
-   private static final ShaderProgramKey shaderProgramKey5 = getShaderProgramKeyByString("core/sky_neon");
-   private ShaderProgram shaderProgram;
-   private int value235;
-   private GlUniform glUniform;
-   private GlUniform glUniform2;
-   private GlUniform glUniform3;
-   private GlUniform glUniform4;
-   private GlUniform glUniform5;
-   private GlUniform glUniform6;
-   private GlUniform glUniform7;
-   private GlUniform glUniform8;
-   private GlUniform glUniform9;
-   private GlUniform glUniform10;
-   private GlUniform glUniform11;
-   private GlUniform glUniform12;
-   private GlUniform glUniform13;
-   private GlUniform glUniform14;
-   private final Matrix4f matrix4f;
-   private final Matrix4f matrix4f2;
-   private final Matrix4f matrix4f3;
    private long time;
    private static SkyShader INSTANCE;
 
@@ -129,10 +98,6 @@ public class SkyShader extends Module {
       slidersetting3.setName("Прозрачность");
       slidersetting3.setDescription("Прозрачность эффекта");
       this.opacity = slidersetting3;
-      this.value235 = -1;
-      this.matrix4f = new Matrix4f();
-      this.matrix4f2 = new Matrix4f();
-      this.matrix4f3 = new Matrix4f();
       this.time = -1L;
       this.color.setVisibleWhen(this::getBoolean);
       this.palitraNeona.setVisibleWhen(this::getBoolean4);
@@ -162,7 +127,6 @@ public class SkyShader extends Module {
    @Override
    public void onDisable() {
       this.time = -1L;
-      this.shaderProgram = null;
    }
 
    private Boolean getBoolean4() {
@@ -173,9 +137,6 @@ public class SkyShader extends Module {
       return this.mode.isString("Неон") && this.palitraNeona.isString("Свои");
    }
 
-   private static ShaderProgramKey getShaderProgramKeyByString(String text) {
-      return new ShaderProgramKey(Identifier.ofVanilla(text), VertexFormats.POSITION, Defines.EMPTY);
-   }
 
    public static SkyShader getInstance() {
       return INSTANCE;
@@ -186,57 +147,25 @@ public class SkyShader extends Module {
          if (!ResourceManagerHooks.isFlag4()) {
             MinecraftClient minecraftclient = MinecraftClient.getInstance();
             if (minecraftclient.player != null && minecraftclient.world != null) {
-               int i = ResourceManagerHooks.getInt();
-               if (i != this.value235) {
-                  this.shaderProgram = null;
-                  this.value235 = i;
-               }
-
                if (this.time < 0L) {
                   this.time = System.currentTimeMillis();
                }
 
                float f = (float)(System.currentTimeMillis() - this.time) / 1000.0F;
-               ShaderProgramKey shaderprogramkey;
+               String s;
                if (this.mode.isString("Сияние")) {
-                  shaderprogramkey = shaderProgramKey2;
+                  s = "sky_aurora";
                } else if (this.mode.isString("Звёзды")) {
-                  shaderprogramkey = shaderProgramKey3;
+                  s = "sky_stars";
                } else if (this.mode.isString("Плазма")) {
-                  shaderprogramkey = shaderProgramKey4;
+                  s = "sky_plasma";
                } else if (this.mode.isString("Неон")) {
-                  shaderprogramkey = shaderProgramKey5;
+                  s = "sky_neon";
                } else {
-                  shaderprogramkey = shaderProgramKey;
+                  s = "sky_nebula";
                }
 
-               ShaderProgram shaderprogram;
-               try {
-                  shaderprogram = minecraftclient.getShaderLoader().getOrCreateProgram(shaderprogramkey);
-               } catch (Throwable throwable) {
-                  return;
-               }
-
-               if (shaderprogram != null) {
-                  if (shaderprogram != this.shaderProgram) {
-                     this.shaderProgram = shaderprogram;
-                     this.glUniform = shaderprogram.getUniform("uTime");
-                     this.glUniform2 = shaderprogram.getUniform("uResolution");
-                     this.glUniform3 = shaderprogram.getUniform("uColor");
-                     this.glUniform4 = shaderprogram.getUniform("uAlpha");
-                     this.glUniform5 = shaderprogram.getUniform("uSpeed");
-                     this.glUniform6 = shaderprogram.getUniform("uScale");
-                     this.glUniform7 = shaderprogram.getUniform("uIntensity");
-                     this.glUniform9 = shaderprogram.getUniform("uCamRight");
-                     this.glUniform10 = shaderprogram.getUniform("uCamUp");
-                     this.glUniform11 = shaderprogram.getUniform("uCamForward");
-                     this.glUniform8 = shaderprogram.getUniform("uFov");
-                     this.glUniform12 = shaderprogram.getUniform("uColor1");
-                     this.glUniform13 = shaderprogram.getUniform("uColor2");
-                     this.glUniform14 = shaderprogram.getUniform("uColor3");
-                  }
-
-                  float f1 = minecraftclient.getWindow().getFramebufferWidth();
+               float f1 = minecraftclient.getWindow().getFramebufferWidth();
                   float f2 = minecraftclient.getWindow().getFramebufferHeight();
                   float f3 = this.color.getValue() * 0.003921569F;
                   float f4 = this.color.getValue2() * 0.003921569F;
@@ -255,69 +184,58 @@ public class SkyShader extends Module {
                   float f16 = f9 * f12;
                   float f17 = -f10 * f11;
                   float f18 = -f9 * f11;
-                  this.matrix4f.set(RenderSystem.getProjectionMatrix());
-                  RenderSystem.setProjectionMatrix(this.matrix4f2, ProjectionType.ORTHOGRAPHIC);
-                  if (this.glUniform != null) {
-                     this.glUniform.set(f);
-                  }
+               // 1.21.11: projection swap removed - the sky vertex shader is matrix-free (NDC quad).
+               float[] afloat = new float[3];
+               float[] afloat1 = new float[3];
+               float[] afloat2 = new float[3];
+               if (s.equals("sky_neon")) {
+                  this.onFloatArrayFloatArrayFloatArray(afloat1, afloat, afloat2);
+               }
 
-                  if (this.glUniform2 != null) {
-                     this.glUniform2.set(f1, f2);
-                  }
-
-                  if (this.glUniform3 != null) {
-                     this.glUniform3.set(f3, f4, f5);
-                  }
-
-                  if (this.glUniform4 != null) {
-                     this.glUniform4.set((float)this.opacity.getValue());
-                  }
-
-                  if (this.glUniform5 != null) {
-                     this.glUniform5.set((float)this.speed.getValue());
-                  }
-
-                  if (this.glUniform6 != null) {
-                     this.glUniform6.set((float)this.size.getValue());
-                  }
-
-                  if (this.glUniform7 != null) {
-                     this.glUniform7.set((float)this.intensivnost.getValue());
-                  }
-
-                  if (this.glUniform9 != null) {
-                     this.glUniform9.set(f9, f13, f14);
-                  }
-
-                  if (this.glUniform10 != null) {
-                     this.glUniform10.set(f15, f11, f16);
-                  }
-
-                  if (this.glUniform11 != null) {
-                     this.glUniform11.set(f17, f12, f18);
-                  }
-
-                  if (this.glUniform8 != null) {
-                     this.glUniform8.set(f8);
-                  }
-
-                  if (this.mode.isString("Неон") && this.glUniform12 != null && this.glUniform13 != null && this.glUniform14 != null) {
-                     float[] afloat = new float[3];
-                     float[] afloat1 = new float[3];
-                     float[] afloat2 = new float[3];
-                     this.onFloatArrayFloatArrayFloatArray(afloat1, afloat, afloat2);
-                     this.glUniform12.set(afloat[0], afloat[1], afloat[2]);
-                     this.glUniform13.set(afloat1[0], afloat1[1], afloat1[2]);
-                     this.glUniform14.set(afloat2[0], afloat2[1], afloat2[2]);
-                  }
-
-                  BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION);
-                  bufferbuilder.vertex(this.matrix4f3, -1.0F, -1.0F, 1.0F);
-                  bufferbuilder.vertex(this.matrix4f3, 1.0F, -1.0F, 1.0F);
-                  bufferbuilder.vertex(this.matrix4f3, 1.0F, 1.0F, 1.0F);
-                  bufferbuilder.vertex(this.matrix4f3, -1.0F, 1.0F, 1.0F);
-                  SystemDraw.drawColored(bufferbuilder, true);
-                  RenderSystem.setProjectionMatrix(this.matrix4f, ProjectionType.PERSPECTIVE);
+               // 1.21.11 port: former uniforms ride as per-vertex attributes P0..P6
+               // (SystemShader.skyParams): P0=(camRight,fov) P1=(camUp,time)
+               // P2=(camForward,speed) P3=(color,alpha) P4=(res,scale,intensity)
+               // P5=(neonColor2) P6=(neonColor3). Neon uses uColor1 in P3.
+               boolean flag = s.equals("sky_neon");
+               float[] af = new float[28];
+               af[0] = f9;
+               af[1] = f13;
+               af[2] = f14;
+               af[3] = f8;
+               af[4] = f15;
+               af[5] = f11;
+               af[6] = f16;
+               af[7] = f;
+               af[8] = f17;
+               af[9] = f12;
+               af[10] = f18;
+               af[11] = (float)this.speed.getValue();
+               af[12] = flag ? afloat[0] : f3;
+               af[13] = flag ? afloat[1] : f4;
+               af[14] = flag ? afloat[2] : f5;
+               af[15] = (float)this.opacity.getValue();
+               af[16] = f1;
+               af[17] = f2;
+               af[18] = (float)this.size.getValue();
+               af[19] = (float)this.intensivnost.getValue();
+               af[20] = afloat1[0];
+               af[21] = afloat1[1];
+               af[22] = afloat1[2];
+               af[24] = afloat2[0];
+               af[25] = afloat2[1];
+               af[26] = afloat2[2];
+               BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, SystemShader.SKY_FORMAT);
+               bufferbuilder.vertex(-1.0F, -1.0F, 1.0F);
+               SystemShader.skyParams(bufferbuilder, af);
+               bufferbuilder.vertex(1.0F, -1.0F, 1.0F);
+               SystemShader.skyParams(bufferbuilder, af);
+               bufferbuilder.vertex(1.0F, 1.0F, 1.0F);
+               SystemShader.skyParams(bufferbuilder, af);
+               bufferbuilder.vertex(-1.0F, 1.0F, 1.0F);
+               SystemShader.skyParams(bufferbuilder, af);
+               BuiltBuffer builtbuffer = bufferbuilder.end();
+               if (builtbuffer != null) {
+                  SystemShader.skyLayer(s).draw(builtbuffer);
                }
             }
          }

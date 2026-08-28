@@ -1,24 +1,30 @@
-#version 150
+#version 330
 
-uniform float uTime;
-uniform vec2 uResolution;
-uniform vec3 uColor;
-uniform float uAlpha;
-uniform float uSpeed;
-uniform float uScale;
-uniform float uIntensity;
-uniform vec3 uCamRight;
-uniform vec3 uCamUp;
-uniform vec3 uCamForward;
-uniform float uFov;
-uniform float FogStart;
-uniform float FogEnd;
-uniform vec4 FogColor;
-uniform int FogShape;
 
 in vec2 vScreen;
-
+in vec3 vCamRight; in vec3 vCamUp; in vec3 vCamForward;
+in float vFov; in float vTime; in float vSpeed;
+in vec3 vColor; in float vAlpha;
+in vec2 vResolution; in float vScale; in float vIntensity;
+in vec3 vColor2; in vec3 vColor3;
 out vec4 fragColor;
+
+// Fog uniforms were never set from Java (identity) - baked inert.
+#define FogStart (0.0)
+#define FogEnd (0.0)
+#define FogColor (vec4(0.0))
+#define uTime vTime
+#define uResolution vResolution
+#define uAlpha vAlpha
+#define uSpeed vSpeed
+#define uScale vScale
+#define uIntensity vIntensity
+#define uCamRight vCamRight
+#define uCamUp vCamUp
+#define uCamForward vCamForward
+#define uFov vFov
+#define uColor vColor
+
 
 float hash3(vec3 p) {
     p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
