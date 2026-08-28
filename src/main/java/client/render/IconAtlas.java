@@ -66,6 +66,10 @@ public class IconAtlas {
       return this.fontMetrics;
    }
 
+   public AbstractTexture getAbstractTexture() {
+      return this.abstractTexture;
+   }
+
    public int getInt() {
       return this.abstractTexture == null || this.abstractTexture.getGlTexture() == null ? 0 : 1;
    }

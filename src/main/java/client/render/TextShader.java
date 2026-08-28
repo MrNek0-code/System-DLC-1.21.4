@@ -7,7 +7,6 @@ import client.util.MathUtil;
 import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -17,12 +16,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -35,12 +31,9 @@ public class TextShader {
    private static final float value4 = 12.0F;
    private static final float value5 = 18.0F;
    private static final float value6 = 0.0F;
-   private static final ShaderProgramKey shaderProgramKey = ShaderCache.getShaderProgramKeyByStringVertexFormatDefines(
-      "text", VertexFormats.POSITION_TEXTURE_COLOR, Defines.EMPTY
-   );
-   private static final ShaderProgramKey shaderProgramKey2 = ShaderCache.getShaderProgramKeyByStringVertexFormatDefines(
-      "text_blur", VertexFormats.POSITION_TEXTURE_COLOR, Defines.EMPTY
-   );
+   // 1.21.11: program keys are gone; variants are flagged as ints and resolved via SystemShader (define-baked pipelines).
+   private static final int shaderProgramKey = 0;
+   private static final int shaderProgramKey2 = 1;
    private static final Supplier<IconAtlas> supplier = getSupplierByString("a");
    private static final Supplier<IconAtlas> supplier2 = getSupplierByString("aa");
    private static final Supplier<IconAtlas> supplier3 = getSupplierByString("b");
@@ -80,7 +73,7 @@ public class TextShader {
       for (Entry entry : linkedHashMap.entrySet()) {
          VertexBatch vertexbatch = (VertexBatch)entry.getValue();
          if (vertexbatch.value != 0) {
-            ShaderProgramKey shaderprogramkey1 = shaderProgramKey;
+            int shaderprogramkey1 = shaderProgramKey;
             IconAtlas iconatlas1 = ((FontRef)entry.getKey()).getFont();
             float f2 = ((FontRef)entry.getKey()).getWeight();
             int i = vertexbatch.value;
@@ -88,7 +81,7 @@ public class TextShader {
             float f1 = 0.0F;
             float f = f2;
             IconAtlas iconatlas = iconatlas1;
-            ShaderProgramKey shaderprogramkey = shaderprogramkey1;
+            int shaderprogramkey = shaderprogramkey1;
             onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(f, i, f1, iconatlas, afloat, shaderprogramkey);
             vertexbatch.value = 0;
          }
@@ -166,40 +159,22 @@ public class TextShader {
       }
    }
 
-   private static void onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(float value, int count, float value2, IconAtlas iconAtlas, float[] valueArray, ShaderProgramKey shaderProgramKey) {
+   private static void onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(float value, int count, float value2, IconAtlas iconAtlas, float[] valueArray, int shaderProgramKey) {
       if (count > 0) {
+         float f1 = iconAtlas.getGlyphMetrics().getValue3();
+         float f = iconAtlas.getGlyphMetrics().getValue2();
+         float f2 = iconAtlas.getGlyphMetrics().getValue();
+         float f3 = shaderProgramKey == shaderProgramKey2 ? value2 : 0.0F;
+         RenderLayer renderlayer = SystemShader.msdfText(f1, f, f2, value, f3, () -> iconAtlas.getAbstractTexture().getGlTexture());
+         BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
-         try {
-            ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
-            if (shaderprogram != null) {
-               float f1 = iconAtlas.getGlyphMetrics().getValue3();
-               float f = iconAtlas.getGlyphMetrics().getValue2();
-               String s = "AtlasSize";
-               ShaderUniforms.onStringFloatFloatShaderProgram(s, f1, f, shaderprogram);
-               float f2 = iconAtlas.getGlyphMetrics().getValue();
-               String s1 = "DistanceRange";
-               ShaderUniforms.onFloatShaderProgramString(f2, shaderprogram, s1);
-               String s2 = "Weight";
-               ShaderUniforms.onFloatShaderProgramString(value, shaderprogram, s2);
-               if (shaderProgramKey == shaderProgramKey2) {
-                  String s3 = "Blur";
-                  ShaderUniforms.onFloatShaderProgramString(value2, shaderprogram, s3);
-               }
+         for (int b0 = 0; b0 < count; b0 += 6) {
+            bufferbuilder.vertex(valueArray[b0], valueArray[b0 + 1], valueArray[b0 + 2]).texture(valueArray[b0 + 3], valueArray[b0 + 4]).color(Float.floatToRawIntBits(valueArray[b0 + 5]));
+         }
 
-               BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
-
-               for (int b0 = 0; b0 < count; b0 += 6) {
-                  bufferbuilder.vertex(valueArray[b0], valueArray[b0 + 1], valueArray[b0 + 2]).texture(valueArray[b0 + 3], valueArray[b0 + 4]).color(Float.floatToRawIntBits(valueArray[b0 + 5]));
-               }
-
-               BuiltBuffer builtbuffer = bufferbuilder.endNullable();
-               if (builtbuffer != null) {
-                  BufferRenderer.drawWithGlobalProgram(builtbuffer);
-               }
-
-               return;
-            }
-         } finally {
+         BuiltBuffer builtbuffer = bufferbuilder.endNullable();
+         if (builtbuffer != null) {
+            renderlayer.draw(builtbuffer);
          }
       }
    }
@@ -555,7 +530,7 @@ public class TextShader {
                int i = vertexBatch.value;
                float[] afloat = vertexBatch.floatArray;
                float f = 0.0F;
-               ShaderProgramKey shaderprogramkey = shaderProgramKey;
+               int shaderprogramkey = shaderProgramKey;
                onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(value6, i, f, iconAtlas, afloat, shaderprogramkey);
                vertexBatch.value = 0;
             }
@@ -714,7 +689,7 @@ public class TextShader {
             int i = vertexBatch.value;
             float[] afloat = vertexBatch.floatArray;
             float f = 0.0F;
-            ShaderProgramKey shaderprogramkey = shaderProgramKey;
+            int shaderprogramkey = shaderProgramKey;
             onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(value2, i, f, iconAtlas, afloat, shaderprogramkey);
             vertexBatch.value = 0;
          }
@@ -731,12 +706,12 @@ public class TextShader {
             update2();
             VertexBatch vertexbatch = vertexBatch;
             onFloatStringVertexBatchFloatMatrix4fIconAtlasFloatIntFloat(value7, text, vertexbatch, value6, matrix4f, iconAtlas, value3, count, value2);
-            ShaderProgramKey shaderprogramkey1 = shaderProgramKey2;
+            int shaderprogramkey1 = shaderProgramKey2;
             float f1 = Math.clamp(value5, 0.0F, 1.0F);
             int i = vertexBatch.value;
             float[] afloat = vertexBatch.floatArray;
             float f = f1;
-            ShaderProgramKey shaderprogramkey = shaderprogramkey1;
+            int shaderprogramkey = shaderprogramkey1;
             onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(value4, i, f, iconAtlas, afloat, shaderprogramkey);
             vertexBatch.value = 0;
          }
