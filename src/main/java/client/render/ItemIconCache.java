@@ -139,8 +139,8 @@ public final class ItemIconCache {
             DrawContext drawcontext = drawContext;
             render(drawcontext, matrix4f, value, itemStack, value4, value3, value2);
          } else {
-            int i = getIntByItemStack(itemStack);
-            if (i != 0) {
+            SimpleFramebuffer simpleframebuffer = getFramebufferByItemStack(itemStack);
+            if (simpleframebuffer != null) {
                byte b0 = -1;
                float f7 = 0.0F;
                float f6 = 0.0F;
@@ -150,8 +150,8 @@ public final class ItemIconCache {
                float f2 = 1.0F;
                float f1 = 1.0F;
                float f = 0.0F;
-               RoundedTextureShader.onFloatIntIntFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatMatrix4fFloat(
-                  value4, i, b0, value3, value, f3, f2, value, value2, f6, f5, f7, f1, f4, matrix4f, f
+               RoundedTextureShader.onFloatSimpleFramebufferFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatMatrix4fFloat(
+                  value4, simpleframebuffer, b0, value3, value, f3, f2, value, value2, f6, f5, f7, f1, f4, matrix4f, f
                );
             } else {
                Immediate immediate = Feature.mc.getBufferBuilders().getEntityVertexConsumers();
@@ -252,8 +252,8 @@ public final class ItemIconCache {
             float f = 1.0F;
             onFloatFloatFloatItemStackMatrix4fFloat(value2, f, value, itemStack, matrix4f, value3);
          } else {
-            int i = getIntByItemStack(itemStack);
-            if (i != 0) {
+            SimpleFramebuffer simpleframebuffer = getFramebufferByItemStack(itemStack);
+            if (simpleframebuffer != null) {
                float f9 = value10;
                byte b0 = -1;
                float f8 = 0.0F;
@@ -264,8 +264,8 @@ public final class ItemIconCache {
                float f3 = 1.0F;
                float f2 = 1.0F;
                float f1 = 0.0F;
-               RoundedTextureShader.onFloatIntIntFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatMatrix4fFloat(
-                  value3, i, b0, value, value2, f4, f3, value2, f9, f7, f6, f8, f2, f5, matrix4f, f1
+               RoundedTextureShader.onFloatSimpleFramebufferFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatFloatMatrix4fFloat(
+                  value3, simpleframebuffer, b0, value, value2, f4, f3, value2, f9, f7, f6, f8, f2, f5, matrix4f, f1
                );
             } else {
                Immediate immediate = Feature.mc.getBufferBuilders().getEntityVertexConsumers();
@@ -412,20 +412,20 @@ public final class ItemIconCache {
       return new ItemKey(itemStack.getItem(), i, 0, 0);
    }
 
-   private static int getIntByItemStack(ItemStack itemStack) {
+   private static SimpleFramebuffer getFramebufferByItemStack(ItemStack itemStack) {
       if (!isItemStack(itemStack)) {
-         return 0;
+         return null;
       } else {
          ItemKey itemkey = getItemKeyByItemStack(itemStack);
          SimpleFramebuffer simpleframebuffer = map2.get(itemkey);
          if (simpleframebuffer != null) {
-            return simpleframebuffer.getColorAttachment();
+            return simpleframebuffer;
          } else {
             if (map3.size() < 16 && !map3.containsKey(itemkey)) {
                map3.put(itemkey, itemStack.copy());
             }
 
-            return 0;
+            return null;
          }
       }
    }
