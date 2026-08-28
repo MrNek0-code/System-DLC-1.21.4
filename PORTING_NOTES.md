@@ -48,11 +48,19 @@ Fabric API 0.141.6+1.21.11, Loom 1.17-SNAPSHOT (net.fabricmc.fabric-loom-remap),
 ## 2. Что осталось (по убыванию важности)
 
 **Эти пункты требуют компиляции для точной доводки — см. §4:**
-1. `ShapeShader` (887 строк) / `TextShader` (788) / `SvgShader` (483) / `RoundedTextureShader` — рисовали GUI-эффекты
-   кастомными шейдерами (`RenderSystem.setShader(ShaderProgramKey)` + GlUniform). Сигнатуры вызовов из виджетов
-   (`matrix4f` от старого `getMatrices().peek()`) требуют перевода на DrawContext-примитивы
-   (`fill`/`fillGradient`/`drawTexturedQuad(RenderPipelines.GUI_TEXTURED, GpuTextureView, …)`).
-   Рекомендуемая замена: геометрические аппроксимации (градиент = `fillGradient`, скругления = веер тонких fill, кольцо = сегменты).
+1. `ShapeShader` (887) / `TextShader` (788) / `SvgShader` (483) / `RoundedTextureShader` / `SkyShader` /
+   `TargetESP` / `Trajectories` / `CrosshairTextures` / `OverlayFramebuffers` / `ProjectionUtil` / `ViewModelController` /
+   `ColorPicker` — шейдер-кластер (~143 ссылок на ShaderProgramKey/GlUniform, 35 на RenderSystem).
+   **Решение по дизайну**: кастомные uniform-блоки core-пайплайнов требуют собственного RenderPass
+   (`RenderPass.setUniform(name, GpuBufferSlice)` + `DynamicUniformStorage.write`), но точка доступа к
+   GpuDevice/CommandEncoder в Yarn 1.21.11 не замаплена → GUI-эффекты переводятся на геометрию через
+   vanilla-пайплайны (`RenderPipelines.GUI`/`GUI_TEXTURED`):
+   - градиенты/colorbox/huestrip → per-vertex color (линейная интерполяция — математически 1:1);
+   - TextShader (кастомный шрифт-атлас IconAtlas) → текстурные квады GUI_TEXTURED (1:1);
+   - ring/progress → тесселяция сегментами (близко 1:1);
+   - rounded rect/corners → тесселяция дуг;
+   - liquidglass/svg — самые сложные, возможна аппроксимация.
+   Геометрия уже частично готова: ShapeShader рисует POSITION_TEXTURE-квадами и зовёт `SystemDraw.drawColored`.
 2. `WorldRenderHooks` (15 мёртвых целей), `GameRendererHooks` (4), `LightmapHooks`, `ParticleHooks`,
    `ChamsRenderHooks.method_4054` (EquipmentRenderer), `EntityDispatcherHooks` (2), `NameTagRenderer.method_30882`,
    `NetworkHandlerHooks.method_11120`, `ResourceManagerHooks` (2), `TextFieldAccess/TextFieldHooks/InputHooks` (ChatScreen),
@@ -92,6 +100,13 @@ Fabric API 0.141.6+1.21.11, Loom 1.17-SNAPSHOT (net.fabricmc.fabric-loom-remap),
 - Возможные первые ошибки сборки: константы `DepthTestFunction.ALWAYS/LEQUAL` (enum не смаплен Yarn'ом —
   имена реальные, но проверить), сниппет `RenderPipelines.POSITION_COLOR_SNIPPET` как источник шейдеров,
   статичность `StringNbtReader.readCompound`.
+
+## 4.1 Методологический урок: yarn-repo vs опубликованный yarn
+Файлы `.mapping` из репозитория FabricMC/yarn **авторитетны для МЕТОДОВ**, но **НЕ для static FIELD-констант**:
+в репо-файле `Items.mapping` 1.21.4 нет ARROW/APPLE/BOW, но опубликованный yarn их содержит (проверено по
+javadoc maven.fabricmc.net). Поэтому `DataComponentTypes.POTION_CONTENTS/WEAPON/TOOL`, `Items.*`, enum-константы
+(PositionFlag.X, ItemDisplayContext.GUI) и т.п. в коде мода оставлены как есть — их существование подтверждается
+только реальной компиляцией. Методные выводы (удаление getLines/getEntityTranslucent/drawBox/…) верны.
 
 ## 5. Инструменты портирования (в песочнице, не в репо)
 - `/home/user/.cache/porting/`: `mapdiff.py` (дифф маппингов), `cheatsheet.md` (старое→новое по каждому члену),
