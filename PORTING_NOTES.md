@@ -202,3 +202,33 @@ BufferBuilder.beginElement→MemoryUtil; константа на кваде ⇒ 
 4. CI: `git checkout d7403ba -- .github/workflows/build.yml`.
 5. Offline ECJ compile (tools/porting/genstubs.py) — полная проверка сигнатур
    (в т.ч. VertexFormatElement.register, Usage.GENERIC, RenderSetup.texture Supplier).
+
+## 9. День 4: спрайт-семейство закрыто; открыт OutputTarget (рендер-в-текстуру)
+
+### Сделано (0c9b65f)
+- AttackEffects (plasma_pinch/attack_sparks/attack_shock/attack_slash), JumpCircles (jump_circle/jump_wave
+  c SceneSampler-супплаем snapshot-FB), TargetESP (targetesp_glow) — атрибут-бейкинг P0..P5,
+  SystemShader.spriteLayer/spriteFormat/writeParams/toClip; общий sprite.vsh (GLSL330, без матриц);
+  fsh-миграции с #define uniform→varying. У TargetESP пойман последний BufferRenderer.drawWithGlobalProgram.
+- CI build.yml восстановлен ЛОКАЛЬНО, но push заблокирован: GitHub App токен без `workflows` permission —
+  файл оставлен untracked (.github/workflows/build.yml на диске), добавить вручную из d7403ba.
+
+### Ключ: OutputTarget (рваный ⇒ весь FB-пост-фамилий переносим)
+- `RenderSetup.Builder.outputTarget(OutputTarget)` (method_75931); **`new OutputTarget(String name,
+  Supplier<Framebuffer>)`** публичен, `getFramebuffer()→Framebuffer(class_276)`; SimpleFramebuffer
+  расширяет Framebuffer ⇒ рендер в SimpleFramebuffer через RenderLayer = РАБОТАЕТ.
+- Копия main→fb: fullscreen-квVP pipeline с outputTarget(fb) + texture("InSampler", supplier=main.colorAttachment).
+- CAUTION: RenderPipeline кэшируется по ИНСТАНСУ в GlBackend.pipelineCompileCache ⇒ статический кэш
+  RenderPipeline per name; RenderLayer.of можно аллоцировать на каждый проход (дёшево), но НЕ строить
+  новый RenderPipeline на кадр.
+
+### План BlurEffect (аналогично BoxGlow/PlayerOutline×2)
+- update() quad: NDC (-1..1) + texture(0..1) + writeParams (sprite.vsh уже даёт vUv=UV0).
+- blur: 2 параметра — P0=(dirX,dirY,radius,0), P1=(inW,inH,0,0); InSampler=supplier fb.
+  Проходы: main→fb1 (copy, Radius=0), fb1→fb2 (H), fb2→fb3 (V), composite→main
+  (BlurSampler=fb3, MainSampler=fb1).
+- blur_composite: 3 параметра — P0=(mix,dim,overlayPass,0), P1=BoxRect, P2=BoxRadius.
+- Заменяемое API: beginWrite→outputTarget; framebuffer.draw(II)→copy-pass; addSamplerTexture→
+  RenderSetup.texture(supplier); OverlayFramebuffers.getFramebuffer2/3 связаны (StreamBypass).
+- PixelReader.onSimpleFramebuffer — уже деградирован (GpuDevice недоступен), не трогать.
+- Ещё не читаны: box_glow_*.fsh, player_outline_*.fsh uniforms — тот же паттерн (ping-pong + композит).
