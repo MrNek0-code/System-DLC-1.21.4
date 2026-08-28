@@ -1,15 +1,16 @@
-#version 150
+#version 330
 
 uniform sampler2D InSampler;
-uniform vec2 InSize;
-uniform vec2 Direction;
-uniform float Radius;
 
-in vec2 texCoord;
+in vec2 vUv;
 
 out vec4 fragColor;
 
 // Separable RGBA gaussian, 15-tap. Сохраняем цвет линий, не только alpha.
+#define Direction (vec2(vP0.x, vP0.y))
+#define Radius (vP0.z)
+#define InSize (vec2(vP1.x, vP1.y))
+
 void main() {
     float sigma = max(Radius * 0.3333, 0.5);
     float twoSigmaSq = 2.0 * sigma * sigma;

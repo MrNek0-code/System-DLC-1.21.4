@@ -112,9 +112,44 @@ public final class SystemDraw {
       );
    }
 
+   /**
+    * 1.21.11 replacement for the old global {@code Framebuffer.beginWrite} redirect: while set, every
+    * {@link #drawColored} (and pipeline draws below) render into the given offscreen target instead of
+    * the main framebuffer. Set/cleared by BoxGlowEffect around its capture section.
+    */
+   private static net.minecraft.client.render.OutputTarget redirectTarget;
+   private static final java.util.Map<net.minecraft.client.render.OutputTarget, RenderLayer[]> REDIRECT_LAYERS = new java.util.IdentityHashMap<>();
+
+   public static void setRedirectTarget(net.minecraft.client.render.OutputTarget target) {
+      redirectTarget = target;
+   }
+
+   private static RenderLayer redirectedLayer(boolean throughWalls) {
+      RenderLayer[] cache = REDIRECT_LAYERS.computeIfAbsent(redirectTarget, k -> new RenderLayer[2]);
+      int idx = throughWalls ? 1 : 0;
+      if (cache[idx] == null) {
+         RenderPipeline pipeline = throughWalls ? QUADS_ALWAYS : QUADS_LEQUAL;
+         cache[idx] = RenderLayer.of(
+            "systemdlc_redirect_" + idx,
+            RenderSetup.builder(pipeline).outputTarget(redirectTarget).build()
+         );
+      }
+
+      return cache[idx];
+   }
+
    /** Replacement for the old {@code BufferRenderer.drawWithGlobalProgram(builder.end())}. */
    public static void drawColored(BufferBuilder builder, boolean throughWalls) {
       if (builder == null || !builder.building) {
+         return;
+      }
+
+      if (redirectTarget != null) {
+         BuiltBuffer redirected = builder.end();
+         if (redirected != null) {
+            redirectedLayer(throughWalls).draw(redirected);
+         }
+
          return;
       }
 
