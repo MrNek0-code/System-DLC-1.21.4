@@ -7,7 +7,6 @@ import client.data.GlyphInfo;
 import client.data.StringPool;
 import client.module.Feature;
 import client.util.ResourceLoader;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -109,7 +108,6 @@ public class IconAtlasLoader {
             }
 
             AbstractTexture object1 = (AbstractTexture)object;
-            RenderSystem.recordRenderCall(() -> object1.setFilter(true, false));
             float f = fontdata.getGlyphMetrics().getValue2();
             float f1 = fontdata.getGlyphMetrics().getValue3();
             HashMap hashmap1 = new HashMap();

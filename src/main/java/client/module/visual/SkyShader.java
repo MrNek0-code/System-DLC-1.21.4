@@ -8,6 +8,7 @@ import client.setting.ListSetting;
 import client.setting.Setting;
 import client.setting.SliderSetting;
 import client.util.StringParts;
+import client.render.SystemDraw;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Arrays;
@@ -18,7 +19,6 @@ import net.minecraft.client.gl.GlUniform;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
@@ -257,12 +257,6 @@ public class SkyShader extends Module {
                   float f18 = -f9 * f11;
                   this.matrix4f.set(RenderSystem.getProjectionMatrix());
                   RenderSystem.setProjectionMatrix(this.matrix4f2, ProjectionType.ORTHOGRAPHIC);
-                  RenderSystem.enableBlend();
-                  RenderSystem.defaultBlendFunc();
-                  RenderSystem.disableDepthTest();
-                  RenderSystem.depthMask(false);
-                  RenderSystem.disableCull();
-                  RenderSystem.setShader(shaderprogram);
                   if (this.glUniform != null) {
                      this.glUniform.set(f);
                   }
@@ -322,11 +316,7 @@ public class SkyShader extends Module {
                   bufferbuilder.vertex(this.matrix4f3, 1.0F, -1.0F, 1.0F);
                   bufferbuilder.vertex(this.matrix4f3, 1.0F, 1.0F, 1.0F);
                   bufferbuilder.vertex(this.matrix4f3, -1.0F, 1.0F, 1.0F);
-                  BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
-                  RenderSystem.depthMask(true);
-                  RenderSystem.enableCull();
-                  RenderSystem.enableDepthTest();
-                  RenderSystem.disableBlend();
+                  SystemDraw.drawColored(bufferbuilder, true);
                   RenderSystem.setProjectionMatrix(this.matrix4f, ProjectionType.PERSPECTIVE);
                }
             }

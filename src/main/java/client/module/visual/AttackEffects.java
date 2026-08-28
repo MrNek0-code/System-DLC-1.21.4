@@ -13,9 +13,9 @@ import client.setting.SliderSetting;
 import client.util.AttackEffectEntry;
 import client.util.MathUtil;
 import client.util.StringParts;
+import client.render.SystemDraw;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gl.Defines;
@@ -23,7 +23,6 @@ import net.minecraft.client.gl.GlUniform;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
@@ -131,19 +130,13 @@ public class AttackEffects extends Module {
                this.vector3f2.set(0.0F, 1.0F, 0.0F).rotate(camera.getRotation());
                Matrix4f matrix4f = worldRenderContext.getMatrixStack().peek().getPositionMatrix();
                float f = (float)(i % 100000L) / 1000.0F;
-               RenderSystem.enableBlend();
-               RenderSystem.depthMask(false);
-               RenderSystem.disableCull();
 
                try {
                   for (AttackEffectEntry attackeffectentry : this.list2) {
                      ShaderProgram shaderprogram = this.getShaderProgramByInt(attackeffectentry.getEffect());
                      if (shaderprogram != null) {
-                        RenderSystem.setShader(shaderprogram);
                         if (MathUtil.isInt(attackeffectentry.getColor())) {
-                           RenderSystem.blendFunc(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA);
                         } else {
-                           RenderSystem.blendFunc(SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_COLOR);
                         }
 
                         float f1 = Math.min(1.0F, (float)(i - attackeffectentry.getStartMs()) / (float)attackeffectentry.getDurationMs());
@@ -180,10 +173,6 @@ public class AttackEffects extends Module {
                      }
                   }
                } finally {
-                  RenderSystem.depthMask(true);
-                  RenderSystem.enableCull();
-                  RenderSystem.defaultBlendFunc();
-                  RenderSystem.disableBlend();
                }
             }
          }
@@ -206,7 +195,7 @@ public class AttackEffects extends Module {
       bufferbuilder.vertex(matrix4f, f + f4 - f7, f1 + f5 - f8, f2 + f6 - f9).texture(1.0F, 0.0F);
       bufferbuilder.vertex(matrix4f, f + f4 + f7, f1 + f5 + f8, f2 + f6 + f9).texture(1.0F, 1.0F);
       bufferbuilder.vertex(matrix4f, f - f4 + f7, f1 - f5 + f8, f2 - f6 + f9).texture(0.0F, 1.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private ShaderProgram getShaderProgramByInt(int count) {

@@ -13,7 +13,6 @@ import client.setting.SliderSetting;
 import client.util.MathUtil;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
@@ -167,10 +166,6 @@ public class TargetESP extends Module {
    }
 
    private static void update11() {
-      RenderSystem.depthMask(true);
-      RenderSystem.enableCull();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableBlend();
    }
 
    @Override
@@ -343,17 +338,10 @@ public class TargetESP extends Module {
    }
 
    private void onBooleanShaderProgram(boolean flag, ShaderProgram shaderProgram) {
-      RenderSystem.enableBlend();
       if (!flag) {
-         RenderSystem.blendFunc(SrcFactor.SRC_ALPHA, DstFactor.ONE);
       } else {
-         RenderSystem.blendFunc(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA);
       }
 
-      RenderSystem.depthMask(false);
-      RenderSystem.enableDepthTest();
-      RenderSystem.disableCull();
-      RenderSystem.setShader(shaderProgram);
    }
 
    @Override

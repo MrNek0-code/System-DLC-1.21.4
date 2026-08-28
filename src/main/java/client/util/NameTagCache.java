@@ -16,7 +16,6 @@ import client.render.ShapeShader;
 import client.render.SvgShader;
 import client.render.TextShader;
 import client.render.WorldRenderContext;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -389,8 +388,6 @@ public class NameTagCache {
          }
 
          RotationBuffer.setMinecraftClient2(Feature.mc);
-         RenderSystem.disableDepthTest();
-         RenderSystem.depthMask(false);
          ShapeShader.update2();
 
          try {
@@ -454,8 +451,6 @@ public class NameTagCache {
             TextShader.update();
          }
 
-         RenderSystem.depthMask(true);
-         RenderSystem.enableDepthTest();
          RotationBuffer.setMinecraftClient(Feature.mc);
          Set setx = this.set;
          setx.clear();

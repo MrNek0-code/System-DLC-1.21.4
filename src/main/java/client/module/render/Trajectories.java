@@ -13,6 +13,7 @@ import client.setting.CompactGroupSetting;
 import client.setting.MultilistSetting;
 import client.setting.Setting;
 import client.util.TrajectoryPath;
+import client.render.SystemDraw;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -23,9 +24,7 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -368,7 +367,7 @@ public class Trajectories extends Module {
             bufferbuilder.vertex(matrix4f, f22, f23, f24).texture(f17, f18);
          }
 
-         BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+         SystemDraw.drawColored(bufferbuilder, true);
       }
    }
 
@@ -400,19 +399,18 @@ public class Trajectories extends Module {
       float f12 = f6 + f;
       float f13 = f7 + f;
       float f14 = f8 + f;
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
       BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
       DepthState.onFloatFloatFloatFloatFloatMatrix4fFloatBufferBuilderFloatFloatFloatFloat(
          value, f11, f10, f12, value4, matrix4f, value3, bufferbuilder, f9, f14, value2, f13
       );
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
       float f15 = Math.min(1.0F, value3 * 3.0F);
       BufferBuilder bufferbuilder1 = Tessellator.getInstance().begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
       float f16 = 0.008F;
       DepthState.onFloatFloatFloatFloatMatrix4fFloatFloatFloatBufferBuilderFloatFloatFloatFloat(
          f12, f15, value, f10, matrix4f, f9, f11, f13, bufferbuilder1, value4, f16, f14, value2
       );
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder1.end());
+      SystemDraw.drawColored(bufferbuilder1, true);
    }
 
    private static ItemStack getItemStackByIdentityHashMapSetting(IdentityHashMap identityHashMap, Setting setting2) {
@@ -663,10 +661,6 @@ public class Trajectories extends Module {
       float[] afloat1 = DepthState.getFloatArrayByInt(this.popadanieZelem.getInt3());
       float[] afloat2 = DepthState.getFloatArrayByInt(this.krugSnaryada.getInt3());
       float[] afloat3 = DepthState.getFloatArrayByInt(this.popadanieSnaryadom.getInt3());
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
-      RenderSystem.depthMask(false);
 
       try {
          for (TrajectoryPath trajectorypath : list) {
@@ -699,9 +693,6 @@ public class Trajectories extends Module {
             }
          }
       } finally {
-         RenderSystem.depthMask(true);
-         RenderSystem.enableCull();
-         RenderSystem.disableBlend();
       }
    }
 

@@ -5,7 +5,6 @@ import client.module.visual.HandGlow;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.Framebuffer;
@@ -14,7 +13,6 @@ import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
 import net.minecraft.client.render.VertexFormats;
@@ -93,12 +91,12 @@ public final class PlayerOutlineEffect {
    }
 
    private static void update2() {
-      BufferBuilder bufferbuilder = RenderSystem.renderThreadTesselator().begin(DrawMode.QUADS, VertexFormats.POSITION);
+      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION);
       bufferbuilder.vertex(0.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 1.0F, 0.0F);
       bufferbuilder.vertex(0.0F, 1.0F, 0.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private static void onIntInt(int count, int count2) {
@@ -266,11 +264,6 @@ public final class PlayerOutlineEffect {
                float f1 = value9 / 2.0F;
                int i = simpleFramebuffer2.textureWidth;
                int j = simpleFramebuffer2.textureHeight;
-               RenderSystem.disableDepthTest();
-               RenderSystem.depthMask(false);
-               RenderSystem.disableBlend();
-               RenderSystem.viewport(0, 0, i, j);
-               RenderSystem.setShader(shaderprogram);
                if (glUniform != null) {
                   glUniform.set(i, j);
                }
@@ -294,9 +287,6 @@ public final class PlayerOutlineEffect {
 
                update2();
                GlStateManager._glBindFramebuffer(36160, value236);
-               RenderSystem.viewport(0, 0, simpleFramebuffer.textureWidth, simpleFramebuffer.textureHeight);
-               RenderSystem.enableBlend();
-               RenderSystem.blendFuncSeparate(SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
                shaderprogram1.addSamplerTexture("BlurSampler", simpleFramebuffer3.getColorAttachment());
                shaderprogram1.addSamplerTexture("MaskSampler", simpleFramebuffer.getColorAttachment());
                if (glUniform4 != null) {
@@ -327,12 +317,7 @@ public final class PlayerOutlineEffect {
                   glUniform10.set(value);
                }
 
-               RenderSystem.setShader(shaderprogram1);
                update2();
-               RenderSystem.depthMask(true);
-               RenderSystem.enableDepthTest();
-               RenderSystem.disableBlend();
-               RenderSystem.defaultBlendFunc();
             }
          }
       }

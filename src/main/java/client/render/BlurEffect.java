@@ -4,7 +4,6 @@ import client.concurrent.ResourceManagerHooks;
 import client.module.client.StreamBypass;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.Framebuffer;
@@ -13,7 +12,6 @@ import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
 import net.minecraft.util.Identifier;
@@ -42,12 +40,12 @@ public final class BlurEffect {
    }
 
    private static void update() {
-      BufferBuilder bufferbuilder = RenderSystem.renderThreadTesselator().begin(DrawMode.QUADS, VertexFormats.POSITION);
+      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION);
       bufferbuilder.vertex(0.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 1.0F, 0.0F);
       bufferbuilder.vertex(0.0F, 1.0F, 0.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private static SimpleFramebuffer getSimpleFramebufferBySimpleFramebufferIntInt(SimpleFramebuffer simpleFramebuffer, int count, int count2) {
@@ -178,8 +176,6 @@ public final class BlurEffect {
                         framebuffer1.draw(i1, i);
                         Framebuffer framebuffer3 = flag ? OverlayFramebuffers.getFramebuffer3() : null;
                         if (framebuffer3 != null) {
-                           RenderSystem.enableBlend();
-                           RenderSystem.defaultBlendFunc();
                            OverlayFramebuffers.update3();
                            SimpleFramebuffer simpleframebuffer4 = simpleFramebuffer;
                            int k1 = framebuffer3.getColorAttachment();
@@ -191,9 +187,6 @@ public final class BlurEffect {
                            onFloatFloatShaderProgramSimpleFramebufferFloatInt(f, f1, shaderprogram, simpleframebuffer, f2, j);
                         }
 
-                        RenderSystem.disableBlend();
-                        RenderSystem.disableDepthTest();
-                        RenderSystem.depthMask(false);
                         SimpleFramebuffer simpleframebuffer3 = simpleFramebuffer2;
                         int j1 = simpleFramebuffer.getColorAttachment();
                         float f4 = 0.0F;
@@ -215,9 +208,6 @@ public final class BlurEffect {
                            OverlayFramebuffers.update2();
                         }
 
-                        RenderSystem.defaultBlendFunc();
-                        RenderSystem.depthMask(true);
-                        RenderSystem.enableDepthTest();
                      }
                   }
                }
@@ -248,8 +238,6 @@ public final class BlurEffect {
       float value, float value2, ShaderProgram shaderProgram, SimpleFramebuffer simpleFramebuffer, float value3, int count
    ) {
       simpleFramebuffer.beginWrite(false);
-      RenderSystem.viewport(0, 0, simpleFramebuffer.textureWidth, simpleFramebuffer.textureHeight);
-      RenderSystem.setShader(shaderProgram);
       shaderProgram.addSamplerTexture("InSampler", count);
       if (glUniform != null) {
          glUniform.set((float)simpleFramebuffer.textureWidth, (float)simpleFramebuffer.textureHeight);
@@ -270,8 +258,6 @@ public final class BlurEffect {
       int count, float value, float value2, float value3, float value4, float value5, float value6, ShaderProgram shaderProgram, int count2, Framebuffer framebuffer, float value7
    ) {
       framebuffer.beginWrite(false);
-      RenderSystem.viewport(0, 0, count2, count);
-      RenderSystem.setShader(shaderProgram);
       shaderProgram.addSamplerTexture("BlurSampler", simpleFramebuffer3.getColorAttachment());
       shaderProgram.addSamplerTexture("MainSampler", simpleFramebuffer.getColorAttachment());
       if (glUniform4 != null) {
@@ -291,21 +277,15 @@ public final class BlurEffect {
 
       if (flag) {
          if (flag1) {
-            RenderSystem.enableBlend();
             OverlayFramebuffers.update3();
-            RenderSystem.blendFuncSeparate(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
          } else {
-            RenderSystem.disableBlend();
-            RenderSystem.colorMask(true, true, true, false);
          }
       }
 
       update();
       if (flag) {
          if (flag1) {
-            RenderSystem.disableBlend();
          } else {
-            RenderSystem.colorMask(true, true, true, true);
          }
       }
    }

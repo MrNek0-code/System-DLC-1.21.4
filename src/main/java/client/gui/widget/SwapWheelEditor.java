@@ -15,13 +15,11 @@ import client.setting.HotkeySetting;
 import client.setting.KeybindSetting;
 import client.util.EasingPresets;
 import client.util.Easings;
+import client.render.SystemDraw;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -408,10 +406,6 @@ public class SwapWheelEditor extends ButtonWidget {
       }
 
       float f16 = 0.02F;
-      RenderSystem.enableBlend();
-      RenderSystem.disableCull();
-      RenderSystem.blendFunc(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA);
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
       BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
 
       for (int k2 = 0; k2 < count; k2++) {
@@ -427,9 +421,7 @@ public class SwapWheelEditor extends ButtonWidget {
          SwapWheel.onIntFloatIntIntFloatIntFloatFloatBufferBuilderFloatFloatMatrix4f(j1, f13, k1, l, f14, i1, f19, f17, bufferbuilder, f, f2, matrix4f);
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
-      RenderSystem.enableCull();
-      RenderSystem.defaultBlendFunc();
+      SystemDraw.drawColored(bufferbuilder, true);
 
       for (int l2 = 0; l2 < count; l2++) {
          float f18 = (float)((-Math.PI / 2) + (Math.PI * 2) * ((double)l2 / count));

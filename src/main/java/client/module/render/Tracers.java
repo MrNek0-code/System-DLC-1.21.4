@@ -16,7 +16,7 @@ import client.setting.SliderSetting;
 import client.util.ItemPickupMath;
 import client.util.StringParts;
 import client.util.UnsafeAccess;
-import com.mojang.blaze3d.systems.RenderSystem;
+import client.render.SystemDraw;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,10 +26,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -183,10 +181,6 @@ public class Tracers extends Module {
          int k = this.colorStrelokFriends.getInt3();
          int l = this.colorStrelokEnemies.getInt3();
          MatrixStack matrixstack = drawContext.getMatrices();
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
-         RenderSystem.setShaderTexture(0, flag ? ArrowTextureLoader.identifier2 : ArrowTextureLoader.identifier);
          BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
          for (TracerEntry tracerentry : this.map.values()) {
@@ -214,8 +208,7 @@ public class Tracers extends Module {
             matrixstack.pop();
          }
 
-         BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
-         RenderSystem.disableBlend();
+         SystemDraw.drawColored(bufferbuilder, true);
          this.onIntFloatIntFloatMatrixStack(j, f2, i, f, matrixstack);
       }
    }

@@ -15,7 +15,6 @@ import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -84,9 +83,6 @@ public class SvgShader {
 
    private static void update2() {
       if (value8 != 0) {
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableCull();
 
          try {
             ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
@@ -129,12 +125,10 @@ public class SvgShader {
                   bufferbuilder.vertex(floatArray[b0], floatArray[b0 + 1], floatArray[b0 + 2]).texture(floatArray[b0 + 3], floatArray[b0 + 4]);
                }
 
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                return;
             }
          } finally {
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
             value8 = 0;
             value9 = 0;
          }
@@ -221,9 +215,6 @@ public class SvgShader {
       float f11 = f6 - f9;
       float f12 = f3 + f9 * 2.0F;
       float f13 = f4 + f9 * 2.0F;
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
 
       try {
          ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
@@ -259,12 +250,10 @@ public class SvgShader {
             bufferbuilder.vertex(matrix4f, f10, f11 + f13, 0.0F).texture(0.0F, 1.0F);
             bufferbuilder.vertex(matrix4f, f10 + f12, f11 + f13, 0.0F).texture(1.0F, 1.0F);
             bufferbuilder.vertex(matrix4f, f10 + f12, f11, 0.0F).texture(1.0F, 0.0F);
-            BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+            SystemDraw.drawColored(bufferbuilder, true);
             return;
          }
       } finally {
-         RenderSystem.enableCull();
-         RenderSystem.disableBlend();
       }
    }
 
@@ -303,9 +292,6 @@ public class SvgShader {
          float f9 = f4 - f7;
          float f10 = f1 + f7 * 2.0F;
          float f11 = f2 + f7 * 2.0F;
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableCull();
 
          try {
             ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
@@ -340,12 +326,10 @@ public class SvgShader {
                bufferbuilder.vertex(matrix4f, f8, f9 + f11, 0.0F).texture(0.0F, 1.0F);
                bufferbuilder.vertex(matrix4f, f8 + f10, f9 + f11, 0.0F).texture(1.0F, 1.0F);
                bufferbuilder.vertex(matrix4f, f8 + f10, f9, 0.0F).texture(1.0F, 0.0F);
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                return;
             }
          } finally {
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
          }
       }
    }

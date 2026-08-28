@@ -7,7 +7,6 @@ import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -42,8 +41,6 @@ public class ShapeShader {
    public static void update() {
       if (value2 != 0) {
          if (--value2 == 0) {
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
          }
       }
    }
@@ -97,9 +94,6 @@ public class ShapeShader {
          if (!(getFloatByIntFloat(count, value6) <= 0.0F)) {
             boolean flag = value2 > 0;
             if (!flag) {
-               RenderSystem.enableBlend();
-               RenderSystem.defaultBlendFunc();
-               RenderSystem.disableCull();
             }
 
             try {
@@ -128,13 +122,11 @@ public class ShapeShader {
                   bufferbuilder.vertex(matrix4f, value5, value + value7, 0.0F).texture(0.0F, 1.0F);
                   bufferbuilder.vertex(matrix4f, value5 + value7, value + value7, 0.0F).texture(1.0F, 1.0F);
                   bufferbuilder.vertex(matrix4f, value5 + value7, value, 0.0F).texture(1.0F, 0.0F);
-                  BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+                  SystemDraw.drawColored(bufferbuilder, true);
                   return;
                }
             } finally {
                if (!flag) {
-                  RenderSystem.enableCull();
-                  RenderSystem.disableBlend();
                }
             }
          }
@@ -149,9 +141,6 @@ public class ShapeShader {
       if (!(value6 <= 0.0F) && !(value <= 0.0F) && !(value7 <= 0.0F)) {
          boolean flag = value2 > 0;
          if (!flag) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableCull();
          }
 
          try {
@@ -168,13 +157,11 @@ public class ShapeShader {
                bufferbuilder.vertex(matrix4f, value5, value3 + value, 0.0F).texture(0.0F, 1.0F);
                bufferbuilder.vertex(matrix4f, value5 + value6, value3 + value, 0.0F).texture(1.0F, 1.0F);
                bufferbuilder.vertex(matrix4f, value5 + value6, value3, 0.0F).texture(1.0F, 0.0F);
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                return;
             }
          } finally {
             if (!flag) {
-               RenderSystem.enableCull();
-               RenderSystem.disableBlend();
             }
          }
       }
@@ -186,9 +173,6 @@ public class ShapeShader {
       if (!(value6 <= 0.0F) && !(value3 <= 0.0F) && !(value <= 0.0F)) {
          boolean flag = value2 > 0;
          if (!flag) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableCull();
          }
 
          try {
@@ -211,13 +195,11 @@ public class ShapeShader {
                bufferbuilder.vertex(matrix4f, value5, value7 + value3, 0.0F).texture(0.0F, 1.0F);
                bufferbuilder.vertex(matrix4f, value5 + value6, value7 + value3, 0.0F).texture(1.0F, 1.0F);
                bufferbuilder.vertex(matrix4f, value5 + value6, value7, 0.0F).texture(1.0F, 0.0F);
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                return;
             }
          } finally {
             if (!flag) {
-               RenderSystem.enableCull();
-               RenderSystem.disableBlend();
             }
          }
       }
@@ -390,14 +372,10 @@ public class ShapeShader {
 
             boolean flag1 = value2 > 0;
             if (!flag1) {
-               RenderSystem.enableBlend();
-               RenderSystem.defaultBlendFunc();
-               RenderSystem.disableCull();
             }
 
             try {
                if (flag) {
-                  RenderSystem.setShaderTexture(0, i);
                }
 
                ShaderProgram shaderprogram = RenderSystem.setShader(flag ? shaderProgramKey2 : shaderProgramKey);
@@ -591,17 +569,14 @@ public class ShapeShader {
                   bufferbuilder.vertex(matrix4f, f34, f35 + f5, 0.0F).texture(0.0F, 1.0F);
                   bufferbuilder.vertex(matrix4f, f34 + f4, f35 + f5, 0.0F).texture(1.0F, 1.0F);
                   bufferbuilder.vertex(matrix4f, f34 + f4, f35, 0.0F).texture(1.0F, 0.0F);
-                  BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+                  SystemDraw.drawColored(bufferbuilder, true);
                   return;
                }
             } finally {
                if (flag) {
-                  RenderSystem.setShaderTexture(0, 0);
                }
 
                if (!flag1) {
-                  RenderSystem.enableCull();
-                  RenderSystem.disableBlend();
                }
             }
          }
@@ -772,9 +747,6 @@ public class ShapeShader {
 
    public static void update2() {
       if (value2++ == 0) {
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableCull();
       }
    }
 
@@ -788,9 +760,6 @@ public class ShapeShader {
             || !(getFloatByIntFloat(count2, value3) <= 0.0F)) {
             boolean flag = value2 > 0;
             if (!flag) {
-               RenderSystem.enableBlend();
-               RenderSystem.defaultBlendFunc();
-               RenderSystem.disableCull();
             }
 
             try {
@@ -839,13 +808,11 @@ public class ShapeShader {
                   bufferbuilder.vertex(matrix4f, value6, value + value7, 0.0F).texture(0.0F, 1.0F);
                   bufferbuilder.vertex(matrix4f, value6 + value5, value + value7, 0.0F).texture(1.0F, 1.0F);
                   bufferbuilder.vertex(matrix4f, value6 + value5, value, 0.0F).texture(1.0F, 0.0F);
-                  BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+                  SystemDraw.drawColored(bufferbuilder, true);
                   return;
                }
             } finally {
                if (!flag) {
-                  RenderSystem.enableCull();
-                  RenderSystem.disableBlend();
                }
             }
          }

@@ -6,7 +6,6 @@ import client.render.WorldRenderContext;
 import client.setting.BooleanSetting;
 import client.setting.Setting;
 import client.setting.SliderSetting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
@@ -64,9 +63,6 @@ public class ShowInvisible extends Module {
          EntityRenderManager entityrenderdispatcher = minecraftclient.getEntityRenderDispatcher();
          Immediate immediate = minecraftclient.getBufferBuilders().getEntityVertexConsumers();
          float f1 = this.alfa.getValueAsFloat();
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f1);
 
          try {
             for (PlayerEntity playerentity1 : list) {
@@ -87,8 +83,6 @@ public class ShowInvisible extends Module {
 
             immediate.draw();
          } finally {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
          }
       }
    }

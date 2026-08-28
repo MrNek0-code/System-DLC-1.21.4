@@ -15,6 +15,7 @@ import client.setting.Setting;
 import client.setting.SliderSetting;
 import client.util.StringParts;
 import client.util.UnsafeFields;
+import client.render.SystemDraw;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,7 +36,6 @@ import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -273,7 +273,7 @@ public class ResourceFinder extends Module {
          }
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
       DepthState.update();
    }
 
@@ -392,7 +392,7 @@ public class ResourceFinder extends Module {
          }
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
       DepthState.update();
    }
 

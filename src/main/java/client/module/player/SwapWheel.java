@@ -10,17 +10,15 @@ import client.render.ItemIconCache;
 import client.setting.HotkeySetting;
 import client.util.InventoryActions;
 import client.util.SphereItems;
+import client.render.SystemDraw;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -160,10 +158,6 @@ public class SwapWheel extends Module {
       float f9 = Float.POSITIVE_INFINITY;
       float f8 = 12.0F;
       int j = getIntByIntFloatFloatFloatFloatFloatFloat(i, f1, f, f4, f9, f5, f8);
-      RenderSystem.enableBlend();
-      RenderSystem.disableCull();
-      RenderSystem.blendFunc(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA);
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
       Matrix4f matrix4f = drawContext.getMatrices().peek().getPositionMatrix();
       BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
 
@@ -178,10 +172,7 @@ public class SwapWheel extends Module {
          onIntFloatIntIntFloatIntFloatFloatBufferBuilderFloatFloatMatrix4f(l1, f3, i1, j1, f2, k1, f7, f6, bufferbuilder, f, f1, matrix4f);
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
-      RenderSystem.enableCull();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableBlend();
+      SystemDraw.drawColored(bufferbuilder, true);
 
       for (int i2 = 0; i2 < i; i2++) {
          ItemStack itemstack = swapWheelData.itemStackArray[i2];

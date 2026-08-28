@@ -4,7 +4,6 @@ import client.api.ColorSupplier;
 import client.data.Tween;
 import client.util.EasingPresets;
 import client.util.Easings;
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.joml.Matrix4f;
 
 public abstract class ButtonWidget extends Widget {
@@ -117,13 +116,11 @@ public abstract class ButtonWidget extends Widget {
          }
       } else {
          this.update9();
-         RenderSystem.disableDepthTest();
 
          try {
             float f1 = value3 * f;
             this.onFloatFloatFloatMatrix4f3(value, f1, value2, matrix4f);
          } finally {
-            RenderSystem.enableDepthTest();
          }
       }
    }

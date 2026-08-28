@@ -14,7 +14,7 @@ import client.setting.CompactGroupSetting;
 import client.setting.MultilistSetting;
 import client.setting.Setting;
 import client.util.SphereItems;
-import com.mojang.blaze3d.systems.RenderSystem;
+import client.render.SystemDraw;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -22,9 +22,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -495,11 +493,6 @@ public class ItemRadius extends Module {
       float f1 = (float)(vec3d2.y - vec3d.y);
       float f2 = (float)(vec3d2.z - vec3d.z);
       float f3 = (float)value;
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
-      RenderSystem.disableDepthTest();
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
       BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
       Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
       bufferbuilder.vertex(matrix4f, f, f1, f2).color(afloat[0], afloat[1], afloat[2], afloat[3]);
@@ -511,10 +504,7 @@ public class ItemRadius extends Module {
          bufferbuilder.vertex(matrix4f, f6, f1, f7).color(afloat[0], afloat[1], afloat[2], afloat[3]);
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
-      RenderSystem.enableDepthTest();
-      RenderSystem.enableCull();
-      RenderSystem.disableBlend();
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private void render(MatrixStack matrixStack, Vec3d vec3d, float value, PlayerEntity playerEntity) {
@@ -736,7 +726,7 @@ public class ItemRadius extends Module {
       DepthState.onFloatFloatFloatFloatMatrix4fFloatFloatFloatBufferBuilderFloatFloatFloatFloat(
          f4, f10, f8, f2, matrix4f, f1, f3, f5, bufferbuilder, f9, f, f6, f7
       );
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
       DepthState.update();
       if (count2 != 0 && this.zapolnenie.isFlag3()) {
          float[] afloat1 = DepthState.getFloatArrayByInt(count2);

@@ -17,7 +17,6 @@ import client.module.visual.SkyShader;
 import client.util.ModuleDispatcher;
 import client.util.ReflectionCache;
 import client.util.UnsafeAccess;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.MinecraftClient;
@@ -178,9 +177,6 @@ public class WorldRenderHooks {
    ) {
       if (MotionBlur.check3()) {
          try {
-            RenderSystem.disableBlend();
-            RenderSystem.disableDepthTest();
-            RenderSystem.resetTextureMatrix();
             MotionBlur.onFramebuffer(MinecraftClient.getInstance().getFramebuffer());
             MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
          } catch (Throwable throwable5) {
@@ -189,9 +185,6 @@ public class WorldRenderHooks {
 
       if (Bloom.isFlag2()) {
          try {
-            RenderSystem.disableBlend();
-            RenderSystem.disableDepthTest();
-            RenderSystem.resetTextureMatrix();
             Bloom.setFramebuffer(MinecraftClient.getInstance().getFramebuffer());
             MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
          } catch (Throwable throwable4) {
@@ -200,9 +193,6 @@ public class WorldRenderHooks {
 
       if (Saturation.isFlag2()) {
          try {
-            RenderSystem.disableBlend();
-            RenderSystem.disableDepthTest();
-            RenderSystem.resetTextureMatrix();
             Saturation.setFramebuffer(MinecraftClient.getInstance().getFramebuffer());
             MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
          } catch (Throwable throwable3) {

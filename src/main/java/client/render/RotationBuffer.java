@@ -1,11 +1,9 @@
 package client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.lwjgl.opengl.GL11;
 
 public final class RotationBuffer {
    private static final Quaternionf quaternionf = new Quaternionf();
@@ -24,11 +22,6 @@ public final class RotationBuffer {
       } catch (Exception exception) {
       }
 
-      RenderSystem.depthMask(true);
-      GL11.glDepthFunc(515);
-      RenderSystem.disableBlend();
-      RenderSystem.enableCull();
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
    }
 
    public static boolean isFlag() {
@@ -40,11 +33,6 @@ public final class RotationBuffer {
       minecraftClient.getBufferBuilders().getEntityVertexConsumers().draw();
       minecraftClient.getBufferBuilders().getEffectVertexConsumers().draw();
       minecraftClient.getFramebuffer().beginWrite(false);
-      GL11.glDepthFunc(519);
-      RenderSystem.depthMask(false);
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
    }
 
    public static void onMatrix4fMatrix4f(Matrix4f matrix4f2, Matrix4f matrix4f3) {

@@ -6,7 +6,6 @@ import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -101,9 +100,6 @@ public class RoundedTextureShader {
       float value13
    ) {
       if (!(value10 <= 0.0F) && !(value6 <= 0.0F) && !(value <= 0.0F)) {
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableCull();
 
          try {
             runnable.run();
@@ -122,24 +118,18 @@ public class RoundedTextureShader {
                bufferbuilder.vertex(matrix4f, value12, value8 + value6, 0.0F).texture(value4, value7).color(i);
                bufferbuilder.vertex(matrix4f, value12 + value10, value8 + value6, 0.0F).texture(value5, value7).color(i);
                bufferbuilder.vertex(matrix4f, value12 + value10, value8, 0.0F).texture(value5, value13).color(i);
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                return;
             }
          } finally {
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
          }
       }
    }
 
    public static void onIntIdentifierFloatArrayFloatFloat(int count, Identifier identifier, float[] valueArray, float value, float value2) {
       if (identifier != null && count > 0) {
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableCull();
 
          try {
-            RenderSystem.setShaderTexture(0, identifier);
             ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
             if (shaderprogram != null) {
                String s = "Size";
@@ -159,12 +149,10 @@ public class RoundedTextureShader {
                   bufferbuilder.vertex(valueArray[b0], valueArray[b0 + 1], valueArray[b0 + 2]).texture(valueArray[b0 + 3], valueArray[b0 + 4]).color(Float.floatToRawIntBits(valueArray[b0 + 5]));
                }
 
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                return;
             }
          } finally {
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
          }
       }
    }

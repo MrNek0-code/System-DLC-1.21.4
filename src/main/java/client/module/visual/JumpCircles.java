@@ -12,9 +12,9 @@ import client.setting.SliderSetting;
 import client.util.JumpCircle;
 import client.util.JumpWave;
 import client.util.StringParts;
+import client.render.SystemDraw;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gl.Defines;
@@ -23,7 +23,6 @@ import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -172,18 +171,11 @@ public class JumpCircles extends Module {
                   Vec3d vec3d = worldRenderContext.getCamera().getPos();
                   int j = this.color.getInt3();
                   float f = (float)(i % 1000000L) / 1000.0F;
-                  RenderSystem.enableBlend();
-                  RenderSystem.depthMask(false);
-                  RenderSystem.disableCull();
 
                   try {
                      this.onVec3dFloatLongMatrix4fInt(vec3d, f, i, matrix4f, j);
                      this.onIntLongVec3dMatrix4f(j, i, vec3d, matrix4f);
                   } finally {
-                     RenderSystem.depthMask(true);
-                     RenderSystem.enableCull();
-                     RenderSystem.defaultBlendFunc();
-                     RenderSystem.disableBlend();
                   }
                }
             }
@@ -221,8 +213,6 @@ public class JumpCircles extends Module {
       if (this.shaderProgram != null && !this.list2.isEmpty()) {
          float f = this.radius.getValueAsFloat();
          if (!(f <= 0.0F)) {
-            RenderSystem.setShader(this.shaderProgram);
-            RenderSystem.blendFuncSeparate(SrcFactor.SRC_ALPHA, DstFactor.ONE, SrcFactor.ZERO, DstFactor.ONE);
             if (this.glUniform != null) {
                this.glUniform.set(value);
             }
@@ -250,8 +240,6 @@ public class JumpCircles extends Module {
 
    private void onIntLongVec3dMatrix4f(int count, long time, Vec3d vec3d2, Matrix4f matrix4f) {
       if (this.shaderProgram2 != null && !this.list3.isEmpty()) {
-         RenderSystem.blendFuncSeparate(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
-         RenderSystem.setShader(this.shaderProgram2);
          if (this.glUniform7 != null) {
             this.glUniform7.set((count >> 16 & 0xFF) * 0.003921569F, (count >> 8 & 0xFF) * 0.003921569F, (count & 0xFF) * 0.003921569F);
          }
@@ -310,7 +298,7 @@ public class JumpCircles extends Module {
       bufferbuilder.vertex(matrix4f, f + value, f1, f2 - value).texture(1.0F, 0.0F);
       bufferbuilder.vertex(matrix4f, f - value, f1, f2 - value).texture(0.0F, 0.0F);
       bufferbuilder.vertex(matrix4f, f - value, f1, f2 + value).texture(0.0F, 1.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    @Override

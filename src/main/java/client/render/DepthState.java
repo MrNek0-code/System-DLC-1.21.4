@@ -1,10 +1,7 @@
 package client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Set;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -16,7 +13,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL11;
 
 public class DepthState {
    private static final Set<Item> set = Set.of(
@@ -67,10 +63,6 @@ public class DepthState {
    );
 
    public static void update() {
-      RenderSystem.depthMask(true);
-      GL11.glDepthFunc(515);
-      RenderSystem.disableBlend();
-      RenderSystem.enableCull();
    }
 
    public static void onFloatFloatFloatFloatFloatMatrix4fFloatBufferBuilderFloatFloatFloatFloat(
@@ -150,14 +142,8 @@ public class DepthState {
 
    public static void render(MatrixStack matrixStack, float value, float value2, Vec3d vec3d, boolean flag, float value3, Vec3d vec3d2, float value4) {
       if (flag) {
-         GL11.glDepthFunc(519);
-         RenderSystem.depthMask(false);
       }
 
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
       Tessellator tessellator = Tessellator.getInstance();
       BufferBuilder bufferbuilder = tessellator.begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
       Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
@@ -173,14 +159,10 @@ public class DepthState {
       float f1 = f7;
       float f = f6;
       onFloatFloatFloatFloatFloatMatrix4fFloatBufferBuilderFloatFloatFloatFloat(value3, f2, f1, f3, value, matrix4f, value4, bufferbuilder, f, f5, value2, f4);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
       if (flag) {
-         RenderSystem.depthMask(true);
-         GL11.glDepthFunc(515);
       }
 
-      RenderSystem.disableBlend();
-      RenderSystem.enableCull();
    }
 
    public static void onFloatFloatFloatFloatFloatFloatFloatBufferBuilderFloatFloatMatrix4fFloat(
@@ -332,11 +314,7 @@ public class DepthState {
    }
 
    public static void onBufferBuilder(BufferBuilder bufferBuilder) {
-      BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-      RenderSystem.depthMask(true);
-      GL11.glDepthFunc(515);
-      RenderSystem.disableBlend();
-      RenderSystem.lineWidth(1.0F);
+      SystemDraw.drawColored(bufferBuilder, true);
    }
 
    public static void onBufferBuilderFloatFloatFloatFloatFloatFloatFloatFloatFloatMatrix4fFloat(
@@ -358,13 +336,7 @@ public class DepthState {
    }
 
    public static BufferBuilder getBufferBuilderByFloat(float value) {
-      GL11.glDepthFunc(519);
-      RenderSystem.depthMask(false);
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
-      RenderSystem.lineWidth(value);
-      return Tessellator.getInstance().begin(DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
+      return Tessellator.getInstance().begin(DrawMode.LINES, VertexFormats.POSITION_COLOR);
    }
 
    public static void onEntryMatrixStack(Entry entry, MatrixStack matrixStack) {
@@ -398,12 +370,6 @@ public class DepthState {
    }
 
    public static void update2() {
-      GL11.glDepthFunc(519);
-      RenderSystem.depthMask(false);
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
    }
 
    public static void onFloatFloatFloatMatrix4fFloatFloatFloatFloatFloatBufferBuilderFloat(

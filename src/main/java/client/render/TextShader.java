@@ -168,12 +168,8 @@ public class TextShader {
 
    private static void onFloatIntFloatIconAtlasFloatArrayShaderProgramKey(float value, int count, float value2, IconAtlas iconAtlas, float[] valueArray, ShaderProgramKey shaderProgramKey) {
       if (count > 0) {
-         RenderSystem.enableBlend();
-         RenderSystem.blendFuncSeparate(SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
-         RenderSystem.disableCull();
 
          try {
-            RenderSystem.setShaderTexture(0, iconAtlas.getInt());
             ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
             if (shaderprogram != null) {
                float f1 = iconAtlas.getGlyphMetrics().getValue3();
@@ -204,8 +200,6 @@ public class TextShader {
                return;
             }
          } finally {
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
          }
       }
    }

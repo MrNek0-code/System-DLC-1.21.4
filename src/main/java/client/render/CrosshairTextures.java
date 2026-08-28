@@ -140,7 +140,6 @@ public class CrosshairTextures {
                matrix4fstack.rotateX(-camera1.getPitch() * (float) (Math.PI / 180.0));
                matrix4fstack.rotateY(camera1.getYaw() * (float) (Math.PI / 180.0));
                matrix4fstack.scale(-1.0F, -1.0F, -1.0F);
-               RenderSystem.renderCrosshair(10);
                matrix4fstack.popMatrix();
             } else {
                drawContext.drawGuiTexture(
@@ -521,9 +520,6 @@ public class CrosshairTextures {
 
                if (!Bloom.isFlag2()) {
                   try {
-                     RenderSystem.disableBlend();
-                     RenderSystem.disableDepthTest();
-                     RenderSystem.resetTextureMatrix();
                      Bloom.setFramebuffer(Feature.mc.getFramebuffer());
                      Feature.mc.getFramebuffer().beginWrite(true);
                   } catch (Throwable throwable1) {
@@ -532,9 +528,6 @@ public class CrosshairTextures {
 
                if (!Saturation.isFlag2()) {
                   try {
-                     RenderSystem.disableBlend();
-                     RenderSystem.disableDepthTest();
-                     RenderSystem.resetTextureMatrix();
                      Saturation.setFramebuffer(Feature.mc.getFramebuffer());
                      Feature.mc.getFramebuffer().beginWrite(true);
                   } catch (Throwable throwable) {

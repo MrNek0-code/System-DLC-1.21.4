@@ -116,7 +116,7 @@ public final class SystemDraw {
          return;
       }
 
-      RenderLayer layer = drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.DEBUG_LINES
+      RenderLayer layer = drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINES
          || drawMode == VertexFormat.DrawMode.LINE_STRIP
          ? lines(throughWalls)
          : quads(throughWalls);

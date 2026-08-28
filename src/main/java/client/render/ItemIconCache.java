@@ -5,7 +5,6 @@ import client.module.Feature;
 import client.util.IconRenderFlag;
 import client.util.ItemKey;
 import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -75,8 +74,6 @@ public final class ItemIconCache {
 
    private static void update2() {
       GL11.glDepthRange(0.0, 1.0);
-      RenderSystem.depthMask(flag);
-      GL11.glDepthFunc(value6);
    }
 
    public static void render(DrawContext drawContext) {
@@ -111,7 +108,6 @@ public final class ItemIconCache {
             }
 
             if (value8 < 1.0F) {
-               RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
 
             drawContext2 = null;
@@ -132,7 +128,6 @@ public final class ItemIconCache {
                update2();
             }
 
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             value10 = 1.0F;
          }
       }
@@ -175,7 +170,6 @@ public final class ItemIconCache {
                boolean flag1 = value2 < 1.0F;
                if (flag1) {
                   immediate.draw();
-                  RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, value2);
                   IconRenderFlag.setFlag2();
                }
 
@@ -188,7 +182,6 @@ public final class ItemIconCache {
                   update2();
                   if (flag1) {
                      IconRenderFlag.setFlag();
-                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                   }
                }
             }
@@ -205,9 +198,7 @@ public final class ItemIconCache {
          drawContext2 = drawContext;
          value8 = value;
          drawContext.draw();
-         RenderSystem.enableBlend();
          if (value < 1.0F) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, value);
          }
       }
    }
@@ -231,7 +222,6 @@ public final class ItemIconCache {
 
          boolean flagx = value4 < 1.0F;
          if (flagx) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, value4);
             IconRenderFlag.setFlag2();
          }
 
@@ -241,7 +231,6 @@ public final class ItemIconCache {
          } finally {
             if (flagx) {
                IconRenderFlag.setFlag();
-               RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
          }
       } finally {
@@ -253,7 +242,6 @@ public final class ItemIconCache {
       if (value9++ == 0) {
          value10 = value;
          if (value < 1.0F) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, value);
          }
       }
    }
@@ -465,14 +453,11 @@ public final class ItemIconCache {
                matrixstack.scale(f, f, 1.0F);
             }
 
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, value2);
 
             try {
                drawContext.drawItem(itemStack, 0, 0);
                drawContext.draw();
             } finally {
-               RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                matrixstack.pop();
             }
          }
@@ -517,8 +502,6 @@ public final class ItemIconCache {
    private static void update5() {
       value6 = GL11.glGetInteger(2932);
       flag = GL11.glGetBoolean(2930);
-      GL11.glDepthFunc(515);
-      RenderSystem.depthMask(true);
       GL11.glDepthRange(0.0, 0.05);
    }
 }

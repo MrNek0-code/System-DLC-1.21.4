@@ -5,7 +5,6 @@ import client.module.render.PlayerESP;
 import client.setting.ColorSetting;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.Framebuffer;
@@ -14,7 +13,6 @@ import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
 import net.minecraft.util.Identifier;
@@ -101,12 +99,12 @@ public final class PlayerOutlineMaskEffect {
    }
 
    private static void update2() {
-      BufferBuilder bufferbuilder = RenderSystem.renderThreadTesselator().begin(DrawMode.QUADS, VertexFormats.POSITION);
+      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION);
       bufferbuilder.vertex(0.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 1.0F, 0.0F);
       bufferbuilder.vertex(0.0F, 1.0F, 0.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private static void onMinecraftClientShaderProgramFloatFloatShaderProgramColorSettingFloatFloatFloatColorSettingIntIntColorSettingSimpleFramebuffer(
@@ -129,9 +127,6 @@ public final class PlayerOutlineMaskEffect {
       float f1 = colorSetting2.getValue2() * 0.003921569F;
       float f2 = colorSetting2.getValue3() * 0.003921569F;
       float f3 = colorSetting2.getValue4() * 0.003921569F;
-      RenderSystem.disableBlend();
-      RenderSystem.viewport(0, 0, count, count2);
-      RenderSystem.setShader(shaderProgram);
       if (glUniform != null) {
          glUniform.set(count, count2);
       }
@@ -158,9 +153,6 @@ public final class PlayerOutlineMaskEffect {
       int i = framebuffer.textureWidth;
       int j = framebuffer.textureHeight;
       framebuffer.beginWrite(false);
-      RenderSystem.viewport(0, 0, i, j);
-      RenderSystem.enableBlend();
-      RenderSystem.blendFuncSeparate(SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
       shaderProgram2.addSamplerTexture("BlurSampler", simpleFramebuffer4.getColorAttachment());
       shaderProgram2.addSamplerTexture("MaskSampler", simpleFramebuffer.getColorAttachment());
       if (glUniform4 != null) {
@@ -199,7 +191,6 @@ public final class PlayerOutlineMaskEffect {
          glUniform11.set(value3);
       }
 
-      RenderSystem.setShader(shaderProgram2);
       update2();
    }
 
@@ -217,8 +208,6 @@ public final class PlayerOutlineMaskEffect {
          return false;
       } else {
          simpleFramebuffer.beginWrite(true);
-         RenderSystem.enableDepthTest();
-         RenderSystem.depthMask(true);
          return true;
       }
    }
@@ -323,8 +312,6 @@ public final class PlayerOutlineMaskEffect {
 
                   int i = simpleFramebuffer3.textureWidth;
                   int j = simpleFramebuffer3.textureHeight;
-                  RenderSystem.disableDepthTest();
-                  RenderSystem.depthMask(false);
                   boolean flag2x = playerESP.check6();
                   float f = flag2x ? playerESP.getFloat3() : 0.0F;
                   float f1 = (float)playerESP.getDouble3();
@@ -356,10 +343,6 @@ public final class PlayerOutlineMaskEffect {
                      );
                   }
 
-                  RenderSystem.depthMask(true);
-                  RenderSystem.enableDepthTest();
-                  RenderSystem.disableBlend();
-                  RenderSystem.defaultBlendFunc();
                }
             }
          }

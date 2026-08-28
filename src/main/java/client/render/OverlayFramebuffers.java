@@ -10,12 +10,10 @@ import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
@@ -134,22 +132,14 @@ public final class OverlayFramebuffers extends Feature {
       Window window = mc.getWindow();
       float f = window.getScaledWidth();
       float f1 = window.getScaledHeight();
-      RenderSystem.enableBlend();
       update3();
-      RenderSystem.blendFunc(SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
-      RenderSystem.colorMask(true, true, true, false);
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
-      RenderSystem.setShaderTexture(0, count);
       BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
       bufferbuilder.vertex(0.0F, 0.0F, 0.0F).texture(0.0F, 1.0F);
       bufferbuilder.vertex(0.0F, f1, 0.0F).texture(0.0F, 0.0F);
       bufferbuilder.vertex(f, f1, 0.0F).texture(1.0F, 0.0F);
       bufferbuilder.vertex(f, 0.0F, 0.0F).texture(1.0F, 1.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
-      RenderSystem.colorMask(true, true, true, true);
+      SystemDraw.drawColored(bufferbuilder, true);
       update2();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableBlend();
    }
 
    public static void onScreenDrawContextIntIntFloat(Screen screen2, DrawContext drawContext, int count, int count2, float value) {
@@ -203,14 +193,7 @@ public final class OverlayFramebuffers extends Feature {
 
    private static void onFramebufferIntInt(Framebuffer framebuffer, int count, int count2) {
       mc.getFramebuffer().endWrite();
-      RenderSystem.viewport(0, 0, count, count2);
-      RenderSystem.disableDepthTest();
-      RenderSystem.depthMask(false);
-      RenderSystem.enableBlend();
       update3();
-      RenderSystem.blendFunc(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA);
-      RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
-      RenderSystem.setShaderTexture(0, framebuffer.getColorAttachment());
       RenderSystem.backupProjectionMatrix();
       Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
       matrix4fstack.pushMatrix();
@@ -223,14 +206,10 @@ public final class OverlayFramebuffers extends Feature {
          bufferbuilder.vertex(1.0F, 0.0F, 0.0F).texture(1.0F, 0.0F);
          bufferbuilder.vertex(1.0F, 1.0F, 0.0F).texture(1.0F, 1.0F);
          bufferbuilder.vertex(0.0F, 1.0F, 0.0F).texture(0.0F, 1.0F);
-         BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+         SystemDraw.drawColored(bufferbuilder, true);
       } finally {
          matrix4fstack.popMatrix();
          RenderSystem.restoreProjectionMatrix();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableBlend();
-         RenderSystem.depthMask(true);
-         RenderSystem.enableDepthTest();
       }
    }
 
@@ -317,9 +296,6 @@ public final class OverlayFramebuffers extends Feature {
       matrix4fstack.pushMatrix();
 
       try {
-         RenderSystem.disableDepthTest();
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
          update2();
          framebuffer2 = mc.getFramebuffer();
          framebuffer = framebuffer3;
@@ -344,9 +320,6 @@ public final class OverlayFramebuffers extends Feature {
          }
       } finally {
          update3();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.disableBlend();
-         RenderSystem.enableDepthTest();
          matrix4fstack.popMatrix();
          RenderSystem.restoreProjectionMatrix();
       }

@@ -13,6 +13,7 @@ import client.setting.Setting;
 import client.setting.SliderSetting;
 import client.util.BlockPosCounter;
 import client.util.StringParts;
+import client.render.SystemDraw;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -30,7 +31,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -750,7 +750,7 @@ public class BlockESP extends Module {
                   }
                }
 
-               BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+               SystemDraw.drawColored(bufferbuilder, true);
                DepthState.update();
             }
 
@@ -791,7 +791,7 @@ public class BlockESP extends Module {
          }
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
       DepthState.update();
    }
 

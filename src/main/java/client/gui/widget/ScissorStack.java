@@ -4,7 +4,6 @@ import client.data.RectI;
 import client.gui.screen.ClickGuiScreen;
 import client.module.Feature;
 import client.render.TextShader;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -48,7 +47,6 @@ public final class ScissorStack {
 
       TextShader.update2();
       deque.push(recti);
-      RenderSystem.enableScissor(recti.getValue(), recti.getValue2(), recti.getValue3(), recti.getValue4());
    }
 
    public static void update() {
@@ -56,10 +54,8 @@ public final class ScissorStack {
          TextShader.update2();
          deque.pop();
          if (deque.isEmpty()) {
-            RenderSystem.disableScissor();
          } else {
             RectI recti = deque.peek();
-            RenderSystem.enableScissor(recti.getValue(), recti.getValue2(), recti.getValue3(), recti.getValue4());
          }
       }
    }

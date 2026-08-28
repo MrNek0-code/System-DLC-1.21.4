@@ -3,7 +3,6 @@ package client.render;
 import client.concurrent.ResourceManagerHooks;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.Framebuffer;
@@ -12,7 +11,6 @@ import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
 import net.minecraft.util.Identifier;
@@ -40,12 +38,12 @@ public final class BoxGlowEffect {
    }
 
    private static void update() {
-      BufferBuilder bufferbuilder = RenderSystem.renderThreadTesselator().begin(DrawMode.QUADS, VertexFormats.POSITION);
+      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION);
       bufferbuilder.vertex(0.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 0.0F, 0.0F);
       bufferbuilder.vertex(1.0F, 1.0F, 0.0F);
       bufferbuilder.vertex(0.0F, 1.0F, 0.0F);
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private static void onSimpleFramebuffer(SimpleFramebuffer simpleFramebuffer) {
@@ -88,7 +86,6 @@ public final class BoxGlowEffect {
             simpleFramebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             simpleFramebuffer.clear();
             simpleFramebuffer.beginWrite(true);
-            RenderSystem.viewport(0, 0, simpleFramebuffer.textureWidth, simpleFramebuffer.textureHeight);
             return true;
          }
       }
@@ -126,9 +123,6 @@ public final class BoxGlowEffect {
                int i = simpleFramebuffer.textureWidth;
                int j = simpleFramebuffer.textureHeight;
                float f = value3 / 2.0F;
-               RenderSystem.disableBlend();
-               RenderSystem.viewport(0, 0, i, j);
-               RenderSystem.setShader(shaderprogram);
                if (glUniform != null) {
                   glUniform.set(i, j);
                }
@@ -152,21 +146,12 @@ public final class BoxGlowEffect {
 
                update();
                framebuffer.beginWrite(false);
-               RenderSystem.viewport(0, 0, value, value2);
-               RenderSystem.disableDepthTest();
-               RenderSystem.depthMask(false);
-               RenderSystem.enableBlend();
-               RenderSystem.blendFunc(SrcFactor.ONE, DstFactor.ONE);
-               RenderSystem.setShader(shaderprogram1);
                if (glUniform4 != null) {
                   glUniform4.set(value4);
                }
 
                shaderprogram1.addSamplerTexture("InSampler", simpleFramebuffer.getColorAttachment());
                update();
-               RenderSystem.depthMask(true);
-               RenderSystem.enableDepthTest();
-               RenderSystem.defaultBlendFunc();
                framebuffer = null;
             } else {
                restore();
@@ -178,10 +163,6 @@ public final class BoxGlowEffect {
    public static void restore() {
       if (framebuffer != null) {
          framebuffer.beginWrite(false);
-         RenderSystem.viewport(0, 0, value, value2);
-         RenderSystem.depthMask(true);
-         RenderSystem.enableDepthTest();
-         RenderSystem.defaultBlendFunc();
          framebuffer = null;
       }
    }

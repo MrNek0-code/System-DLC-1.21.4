@@ -3,7 +3,6 @@ package client.render;
 import client.api.EspRenderer;
 import java.util.List;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -191,7 +190,7 @@ public class BoxEspRenderer implements EspRenderer {
          this.onFloatMatrix4fFloatFloatFloatFloatBufferBuilderFloatVec3dFloat(f, matrix4f, f2, value5, value2, value, bufferbuilder, value4, vec3d, f1);
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    private void onMatrix4fListFloatVec3dFloatFloatFloatFloat(Matrix4f matrix4f, List<Entity> list, float value, Vec3d vec3d2, float value2, float value3, float value4, float value5) {
@@ -218,7 +217,7 @@ public class BoxEspRenderer implements EspRenderer {
          );
       }
 
-      BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+      SystemDraw.drawColored(bufferbuilder, true);
    }
 
    @Override

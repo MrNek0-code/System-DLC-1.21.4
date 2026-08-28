@@ -8,11 +8,11 @@ import client.setting.ColorSetting;
 import client.setting.ListSetting;
 import client.setting.Setting;
 import client.util.StringParts;
+import client.render.SystemDraw;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
@@ -119,7 +119,7 @@ public class FakeLag extends CategoryModule {
          DepthState.onFloatFloatFloatFloatMatrix4fFloatFloatFloatBufferBuilderFloatFloatFloatFloat(
             f2, f20, f18, f14, matrix4f, f13, f15, f1, bufferbuilder, f19, f16, f2, f17
          );
-         BufferRenderer.drawWithGlobalProgram(bufferbuilder.end());
+         SystemDraw.drawColored(bufferbuilder, true);
          matrixstack.pop();
          DepthState.update();
       }

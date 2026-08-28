@@ -9,7 +9,6 @@ import client.module.render.FriendChecks;
 import client.module.render.ShowInvisible;
 import client.util.ReflectionCache;
 import client.util.UnsafeAccess;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
@@ -92,9 +91,6 @@ public class ChamsRenderHooks {
             } catch (Throwable throwable1) {
             }
 
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.depthMask(false);
 
             try {
                for (PlayerRenderEntry playerrenderentry : arraylist) {
@@ -116,7 +112,6 @@ public class ChamsRenderHooks {
 
                         try {
                            matrixStack.translate(d0 - vec3d.x, d1 - vec3d.y, d2 - vec3d.z);
-                           RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, playerrenderentry.value2);
                            value = playerrenderentry.value2;
 
                            try {
@@ -128,7 +123,6 @@ public class ChamsRenderHooks {
                               }
                            } finally {
                               value = 0.0F;
-                              RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                            }
                         } finally {
                            matrixStack.pop();
@@ -137,8 +131,6 @@ public class ChamsRenderHooks {
                   }
                }
             } finally {
-               RenderSystem.depthMask(true);
-               RenderSystem.disableBlend();
                flag = false;
             }
          }

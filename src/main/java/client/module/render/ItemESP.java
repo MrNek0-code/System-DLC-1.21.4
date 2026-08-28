@@ -25,7 +25,6 @@ import client.util.ItemPickupMath;
 import client.util.MathUtil;
 import client.util.SphereItems;
 import client.util.StringParts;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -211,8 +210,6 @@ public class ItemESP extends Module {
 
          if (i1 != 0) {
             RotationBuffer.setMinecraftClient2(this.client());
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
             ShapeShader.update2();
 
             try {
@@ -246,8 +243,6 @@ public class ItemESP extends Module {
             } finally {
                TextShader.update();
                ItemIconCache.update4();
-               RenderSystem.depthMask(true);
-               RenderSystem.enableDepthTest();
                RotationBuffer.setMinecraftClient(this.client());
             }
 

@@ -9,7 +9,6 @@ import client.setting.HotkeySetting;
 import client.setting.Setting;
 import client.util.ItemIcons;
 import client.util.UnsafeFields;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -166,9 +165,6 @@ public class ShulkerPreview extends Module {
       matrixstack.push();
       matrixstack.translate(0.0F, 0.0F, 800.0F);
       Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableDepthTest();
       int i2 = ThemeConfig.getPalette().getValue();
       float f9 = 1.0F;
       int l1 = i2;
@@ -199,8 +195,6 @@ public class ShulkerPreview extends Module {
          }
       }
 
-      RenderSystem.enableDepthTest();
-      RenderSystem.disableBlend();
       matrixstack.pop();
    }
 
