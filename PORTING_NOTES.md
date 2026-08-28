@@ -112,3 +112,30 @@ javadoc maven.fabricmc.net). Поэтому `DataComponentTypes.POTION_CONTENTS/
 - `/home/user/.cache/porting/`: `mapdiff.py` (дифф маппингов), `cheatsheet.md` (старое→новое по каждому члену),
   `usage.py`+`worklist.json` (затронутые файлы), `inter_1.21.4.tiny`/`inter_1.21.11.tiny` (полные intermediary),
   `lookup.py`+`idx_y11.pkl` (поиск сигнатур), скрипты волн bulk-миграции.
+
+## 6. Справочник открытых API-поверхностей (для продолжения шейдер-кластера)
+- **VertexConsumer (y11, полный интерфейс)**: color(I) / color(IIII) / color(FFFF); vertex(FFF),
+  vertex(Matrix4fc,FFF), vertex(Matrix3x2fc,FF), vertex(Vector3fc), vertex(MatrixStack$Entry,FFF),
+  vertex(MatrixStack$Entry,Vector3ff), vertex(FFFIFFIIFFF); texture(FF); normal(FFF), normal(Entry,FFF/V3f);
+  light(I), light(II); overlay(I), overlay(II); lineWidth(F); quad(Entry,Sprite,[F,FFFFF,[I,I]) ×2.
+  → мод-implementors (ColoredVertexConsumer, TextVertexConsumer, NoopVertexConsumer, VertexConsumerWrapper,
+  Immediate/LayeredBufferSource) надо привести к конформности: `vertex(Matrix4f,…)` → `vertex(Matrix4fc,…)`
+  + добавить no-op заглушки новых методов.
+- **EntityPosition** (замена PlayerPosition): record(Vec3d comp_3148, Vec3d comp_3149, float yaw, float pitch);
+  PlayerPositionLookS2CPacket: `comp_3228()` → EntityPosition, `comp_3229()` → Set<PositionFlag>, ctor(int, EntityPosition, Set).
+- **ModelTransformationMode → ItemDisplayContext** (class_811, те же константы GUI/FIRST_PERSON_*).
+- **Input**: поля `playerInput` (PlayerInput) и `movementVector` (Vec2f: x=sideways, y=forward).
+- **AbstractTexture y11**: getGlTexture()/getGlTextureView()/getSampler() (getGlId/setFilter удалены — методы,
+  проверено по репо-дереву; FIELD-констант это не касается).
+- **RenderSetup.builder(pipeline).texture(String, Identifier[, Supplier])** — вторая перегрузка для runtime-текстур
+  (Supplier — вероятно GpuTexture; проверить компиляцией).
+- **RenderPipeline.Builder**: withVertexShader/FragmentShader(Identifier) — можно подключать собственные
+  .vsh/.fsh из assets (`systemdlc:core/x` → `assets/systemdlc/shaders/core/x.fsh`); withShaderDefine(String[,F|I])
+  — способ запечь MSDF-параметры (AtlasSize/DistanceRange/Weight/Blur) без uniform-блоков.
+- **Blend для MSDF-текста**: в 1.21.4 наследовался глобальный GUI-бленд SRC_ALPHA/ONE_MINUS_SRC_ALPHA
+  (вывод фрагмента премультиплицирован) — визуал 1:1 требует тот же blend func, не (ONE, 1-SRC_ALPHA).
+- **Файлы шейдер-кластера**: TextShader (2 ключа text/text_blur, единая точка draw —
+  onFloatIntFloatIconAtlasFloatArrayShaderProgramKey:169), ShapeShader (6 ключей), SvgShader, RoundedTextureShader
+  (setShaderTexture ×2), SkyShader, TargetESP (ShaderProgram + POSITION_TEXTURE_COLOR), Trajectories, CrosshairTextures,
+  OverlayFramebuffers, ProjectionUtil, ViewModelController, ColorPicker; RenderSystem-остатки: setShader×13,
+  setProjectionMatrix×5, getProjectionMatrix×4, getModelViewStack×4, backup/restoreProjectionMatrix×4, setShaderTexture×2.
