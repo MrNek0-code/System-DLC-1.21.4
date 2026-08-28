@@ -1,9 +1,16 @@
-#version 150
+#version 330
 
 uniform sampler2D InSampler;
-uniform vec2 InSize;
-uniform vec2 BlurDir;
-uniform float Radius;
+
+layout(std140) uniform SamplerInfo {
+    vec2 OutSize;
+    vec2 InSize;
+};
+
+layout(std140) uniform BlurParams {
+    vec2 BlurDir;
+    float Radius;
+};
 
 in vec2 texCoord;
 

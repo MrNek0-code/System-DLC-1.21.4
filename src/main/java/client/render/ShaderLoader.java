@@ -27,10 +27,8 @@ public class ShaderLoader {
          consumer.accept(ResourceLoader.getResourceLoaderByByteArrayString(abyte, s3));
       } else {
          String s2 = "shaders/core/" + s;
-         String s8 = s2 + ".json";
-         byte[] abyte1 = shaderSource.getByteArray3();
-         String s4 = s8;
-         consumer.accept(ResourceLoader.getResourceLoaderByByteArrayString(abyte1, s4));
+         String s8;
+         // 1.21.5+: program descriptor JSONs no longer exist; shaders are wired in-code via RenderPipeline.
          if (shaderSource.getText3() != null && !shaderSource.getText3().isEmpty()) {
             s8 = s2 + ".fsh";
             byte[] abyte2 = shaderSource.getByteArray();

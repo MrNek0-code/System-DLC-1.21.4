@@ -1,18 +1,20 @@
-#version 150
+#version 330
 
 uniform sampler2D MainSampler;
 uniform sampler2D MainDepthSampler;
 
-uniform mat4 MvInverse;
-uniform mat4 ProjInverse;
-uniform mat4 PrevModelView;
-uniform mat4 PrevProjection;
-uniform vec3 CameraPos;
-uniform vec3 PrevCameraPos;
-uniform float Strength;
-uniform int Samples;
-uniform int Centered;
-uniform int UseDepth;
+layout(std140) uniform MotionBlur {
+    mat4 MvInverse;
+    mat4 ProjInverse;
+    mat4 PrevModelView;
+    mat4 PrevProjection;
+    vec3 CameraPos;
+    vec3 PrevCameraPos;
+    float Strength;
+    int Samples;
+    int Centered;
+    int UseDepth;
+};
 
 in vec2 texCoord;
 

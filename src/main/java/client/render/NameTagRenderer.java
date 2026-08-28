@@ -232,13 +232,13 @@ public class NameTagRenderer {
    }
 
    @Hook(
-      method = "method_30882",
-      desc = "(Lnet/minecraft/class_2561;FFIZLorg/joml/Matrix4f;Lnet/minecraft/class_4597;Lnet/minecraft/class_327$class_6415;IIZ)I",
+      method = "method_22942",
+      desc = "(Lnet/minecraft/class_5481;FFIZLorg/joml/Matrix4f;Lnet/minecraft/class_4597;Lnet/minecraft/class_327$class_6415;II)V",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static int getIntByTextRendererTextFloatFloatIntBooleanMatrix4fVertexConsumerProviderTextLayerTypeIntIntBoolean(
+   public static void onTextRendererOrderedTextFloatFloatIntBooleanMatrix4fVertexConsumerProviderTextLayerTypeIntInt(
       TextRenderer textRenderer,
-      Text text2,
+      OrderedText orderedText,
       float value,
       float value2,
       int count,
@@ -247,12 +247,11 @@ public class NameTagRenderer {
       VertexConsumerProvider vertexConsumerProvider,
       TextLayerType textLayerType,
       int count2,
-      int count3,
-      boolean flag2
+      int count3
    ) {
-      OrderedText orderedtext = getOrderedTextByOrderedText(text2.asOrderedText());
+      OrderedText orderedtext = getOrderedTextByOrderedText(orderedText);
       HandleInvoker.update();
-      return textRenderer.draw(orderedtext, value, value2, count, flag, matrix4f, vertexConsumerProvider, textLayerType, count2, count3);
+      textRenderer.draw(orderedtext, value, value2, count, flag, matrix4f, vertexConsumerProvider, textLayerType, count2, count3);
    }
 
    @Hook(

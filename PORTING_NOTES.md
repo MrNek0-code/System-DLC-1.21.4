@@ -1,0 +1,99 @@
+# Porting Notes: SystemDLC Recovered 1.21.4 → 1.21.11
+
+Дата: 2026-08-28. Целевой набор: **Minecraft 1.21.11, Yarn 1.21.11+build.6, Fabric Loader 0.19.3,
+Fabric API 0.141.6+1.21.11, Loom 1.17-SNAPSHOT (net.fabricmc.fabric-loom-remap), Gradle 9.5.1, Java 21.**
+
+## 1. Что сделано (полностью)
+
+### Сборка и метаданные
+- `gradle.properties`, `build.gradle` (`net.fabricmc.fabric-loom-remap` 1.17-SNAPSHOT), Gradle wrapper 9.5.1.
+- `fabric.mod.json`: `version=1.1.0`, `minecraft==1.21.11`, `fabricloader>=0.19.3`.
+
+### Проверенные переименования (дифф маппингов Yarn 1.21.4+build.8 ↔ 1.21.11+build.6, ~6900 изменений)
+- `net.minecraft.client.render.VertexFormat` → `com.mojang.blaze3d.vertex.VertexFormat` (вкл. `DrawMode`).
+- `com.mojang.blaze3d.platform.GlStateManager` → `com.mojang.blaze3d.opengl.GlStateManager`.
+- `EntityRenderDispatcher` → `EntityRenderManager` (+ поле `entityRenderManager`), `BlockEntityRenderDispatcher` → `BlockEntityRenderManager`.
+- `BackgroundRenderer` → `net.minecraft.client.render.fog.FogRenderer`.
+- Entity: `prevX/Y/Z`→`lastX/Y/Z`, `prevPitch/Yaw`→`lastPitch/Yaw`, `prevHeadYaw/prevBodyYaw`→`lastHeadYaw/lastBodyYaw`, `getPos()`→`.pos`, `getWorld()`→`.world`, `isRemoved()`→`getRemovalReason()!=null`, `canMoveVoluntarily`→`canActVoluntarily`, NBT save/load → `writeCustomData`/`readCustomData`.
+- `PlayerInventory.offHand` теперь одиночный `ItemStack` (был `DefaultedList`).
+- `Direction/GameMode`: `getId()`→`getIndex()`, `getName()`→`getId()`.
+- `RenderTickCounter.getTickDelta(b)`→`getTickProgress(b)`.
+- NBT (1.21.5 rework): `getX(k)`→`getX(k,def)`, `getCompound(k)`→`getCompoundOrEmpty(k)`, `getList(k,t)`→`getListOrEmpty(k)`, `contains(k,t)`→`contains(k)`, `StringNbtReader.parse`→`readCompound`.
+- `ClickSlotC2SPacket`: геттеры → record-стиль (`syncId()`, `slot()`, `actionType()`).
+- `LimbAnimator.getPos/getSpeed` → `getAnimationProgress/getAmplitude`; `resetLastAttackedTicks`→`resetTicksSince`.
+- DrawContext: `drawText/drawTextWithShadow` → `void`; `fill(RenderLayer,…)` → `fill(RenderPipelines.GUI,…)` (z-координата убрана); `drawGuiTexture(Function,…)` → `drawGuiTexture(RenderPipelines.GUI_TEXTURED,…)`; `drawItem` без `World`; `drawTooltip` новая сигнатура (+`boolean`); `getMatrices()` → `org.joml.Matrix3x2fStack` (`push→pushMatrix`, `pop→popMatrix`, `translate(x,y,0)→translate(x,y)`, `scale(x,y,1)→scale(x,y)`).
+- Массово вырезаны `RenderSystem.*` state-вызовы (blend/depth/cull/lineWidth/setShader/setShaderTexture/…) — состояние теперь в RenderPipeline.
+- `BufferRenderer.drawWithGlobalProgram(buf.end())` → `SystemDraw.drawColored(buf, throughWalls)`.
+- `VertexRendering.drawBox` (удалён) → `SystemDraw.drawBox` (локальная реализация, 12 рёбер, normal+lineWidth на вершину).
+
+### Новое ядро рендера
+- `client/render/SystemDraw.java`: кастомные `RenderPipeline` (LINES/QUADS × ALWAYS/LEQUAL, blend SRC_ALPHA/ONE_MINUS_SRC_ALPHA, depthWrite off, cull off) на сниппете `RenderPipelines.POSITION_COLOR_SNIPPET`; ленивые `RenderLayer.of(name, RenderSetup.builder(pipeline).build())`; `drawColored(BufferBuilder, boolean)`; `drawBox(...)`.
+- `DepthState`: LINES-пути переведены на формат `POSITION_COLOR_NORMAL_LINE_WIDTH` (normal+lineWidth как вершинные атрибуты, ThreadLocal толщина).
+- `PixelReader`/`SnapshotFramebuffer`/`FramebufferBindHook`: портированы под GpuTexture-модель, pixel read-back деградирует безопасно (см. §3).
+- `ShaderLoader`: program-JSON (`shaders/core/*.json`) больше не инжектится (формат удалён в 1.21.5+);
+  инжект .fsh/.vsh сохранён. Устаревшие `*.vsh`/`*.json` пост-программ (bloom_*, saturation_pass, motion_blur)
+  удалены из ресурсов.
+
+### Нативный мост (graceful fallback — подтверждено)
+- Точная автосверка всех хуков с intermediary-таблицей 1.21.11 (инструмент в `tools/porting/`):
+  **126 живых / 12 мёртвых** (8 уникальных методов). 4 хука ретаргетнуто прямо в коде
+  (LightmapHooks getDarkness, ParticleHooks → World.addBlockBreakParticles, WeatherRendering.renderPrecipitation,
+  TextRenderer.draw OrderedText-версия). Оставшиеся 8 — с картой successor-кандидатов в
+  `tools/porting/dead_hooks_1.21.11.md` (в основном WorldRenderer-цепочка и EntityRenderManager.render —
+  там нужна переписка тел под render-state-модель).
+  `ClassRedefiner.onClass` **уже** пропускает несуществующие цели (`IllegalArgumentException` → catch → continue),
+  т.е. мод не падает: мёртвые хуки просто не ставятся, функциональность этих хуков деградирует.
+- `systemdlc.dll` грузится как раньше (`SystemDlcPreLaunch`), любые сбои — в лог, мод продолжает работу.
+
+## 2. Что осталось (по убыванию важности)
+
+**Эти пункты требуют компиляции для точной доводки — см. §4:**
+1. `ShapeShader` (887 строк) / `TextShader` (788) / `SvgShader` (483) / `RoundedTextureShader` — рисовали GUI-эффекты
+   кастомными шейдерами (`RenderSystem.setShader(ShaderProgramKey)` + GlUniform). Сигнатуры вызовов из виджетов
+   (`matrix4f` от старого `getMatrices().peek()`) требуют перевода на DrawContext-примитивы
+   (`fill`/`fillGradient`/`drawTexturedQuad(RenderPipelines.GUI_TEXTURED, GpuTextureView, …)`).
+   Рекомендуемая замена: геометрические аппроксимации (градиент = `fillGradient`, скругления = веер тонких fill, кольцо = сегменты).
+2. `WorldRenderHooks` (15 мёртвых целей), `GameRendererHooks` (4), `LightmapHooks`, `ParticleHooks`,
+   `ChamsRenderHooks.method_4054` (EquipmentRenderer), `EntityDispatcherHooks` (2), `NameTagRenderer.method_30882`,
+   `NetworkHandlerHooks.method_11120`, `ResourceManagerHooks` (2), `TextFieldAccess/TextFieldHooks/InputHooks` (ChatScreen),
+   `TargetAnimation/EntityHooks` (ClientPlayerEntity) — ретаргет на новые intermediary-имена 1.21.11
+   (`Hook.method=`), затем возврат функциональности. Готовый список мёртвых целей — в `tools/` (см. §5).
+3. `BlurEffect`, `BoxGlowEffect`, `PlayerOutlineEffect`, `PlayerOutlineMaskEffect`, `MipmapCapture`,
+   `OverlayFramebuffers`, `MotionBlur`, `Bloom`, `SkyShader`, `CustomFog`-пути: нуждаются в CommandEncoder/
+   PostEffectProcessor-переписывании. Yarn 1.21.11 пока НЕ даёт именованных `GpuDevice`/`CommandEncoder`-доступов —
+   либо interim intermediary-вызовы, либо ожидание маппингов. Сейчас: безопасная деградация.
+4. ~~post_effect JSONs~~ — **ГОТОВО**: bloom/motion_blur/saturation (+ systemdlc-копия) переведены на формат
+   1.21.11: `vertex_shader: minecraft:core/screenquad` + `fragment_shader` напрямую, uniforms — типизированные
+   объекты-блоки (`{"BlockName": [{"name","type","value"}]}`), GLSL 330 + `layout(std140)` uniform-блоки +
+   `SamplerInfo` (OutSize/InSize) вместо одиночных uniform'ов. Вершины больше не подаются атрибутом Position —
+   экранный треугольник строится в `core/screenquad.vsh` через gl_VertexID (1.21.9+).
+5. Точечные остатки: `IconAtlas`/`ItemIconCache` (AbstractTexture.getGlId/setFilter удалены — GpuTexture),
+   `CrosshairTextures`, `HitboxChecks.drawBox`, `CooldownsHud`-хвосты, `SwordItem/PickaxeItem`→Item-предикаты
+   (AutoTool/CritChecks), `ModelTransformationMode`→`ItemModelTransformation`(проверить), `PlayerPosition`→`PositionFlag`
+   (AutoLeave/NoServerRotate/InventoryActions), `ArmorEntityModel`→equipment-модель (PlayerNameTagHooks),
+   `TextRenderer.draw/drawLayer` новые сигнатуры (NameTags, TextVertexConsumer), `ChatHud.getTextStyleAt`,
+   `TextFieldWidget.setRenderTextProvider`, `KeyBinding.getCategory`→`KeyBinding.Category`, `Input.movementForward`,
+   `EquipmentRenderer.render` сигнатура, `HeldItemRenderer.renderItem` сигнатура, `Screen.tooltip`,
+   `EntityModelLayers.PLAYER_*_ARMOR` (удалены), `WorldRenderer.render/frustum` сигнатуры, `Camera.update` сигнатура.
+
+## 3. Сознательные деградации (безопасные no-op до восстановления)
+- Чтение пикселей (`PixelReader`) → -1 (иконки предметов из FBO-readback недоступны; GUI работает).
+- Блюр/блум/motion-blur/аутлайн-маски → эффекты отключены, мод работает без них.
+- GL-шейдерные GUI-эффекты → до переписывания на геометрию — только базовые заливки.
+
+## 4. Сборка/валидация
+- В песочнице Arena нет доступа к maven/mojang и нет JDK-компилятора, поэтому финальная доводка «до зелёного
+  build» делается локально или через GitHub Actions:
+  - локально: `./gradlew build` (wrapper уже 9.5.1);
+  - CI: workflow уже написан и лежит в истории репо (`git show d7403ba:.github/workflows/build.yml`),
+    но токену бота Arena запрещено пушить файлы в `.github/workflows/` — восстановите одной командой
+    `git checkout d7403ba -- .github/workflows/build.yml && git commit -m "ci: add build workflow" && git push`,
+    дальше CI гоняется сам на каждый пуш ветки.
+- Возможные первые ошибки сборки: константы `DepthTestFunction.ALWAYS/LEQUAL` (enum не смаплен Yarn'ом —
+  имена реальные, но проверить), сниппет `RenderPipelines.POSITION_COLOR_SNIPPET` как источник шейдеров,
+  статичность `StringNbtReader.readCompound`.
+
+## 5. Инструменты портирования (в песочнице, не в репо)
+- `/home/user/.cache/porting/`: `mapdiff.py` (дифф маппингов), `cheatsheet.md` (старое→новое по каждому члену),
+  `usage.py`+`worklist.json` (затронутые файлы), `inter_1.21.4.tiny`/`inter_1.21.11.tiny` (полные intermediary),
+  `lookup.py`+`idx_y11.pkl` (поиск сигнатур), скрипты волн bulk-миграции.

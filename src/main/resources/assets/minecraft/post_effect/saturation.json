@@ -4,17 +4,21 @@
     },
     "passes": [
         {
-            "program": "minecraft:core/saturation_pass",
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "minecraft:core/saturation_pass",
             "inputs": [
                 { "sampler_name": "In", "target": "minecraft:main" }
             ],
             "output": "swap",
-            "uniforms": [
-                { "name": "Saturation", "values": [ 1.0 ] }
-            ]
+            "uniforms": {
+                "SaturationParams": [
+                    { "name": "Saturation", "type": "float", "value": 1.0 }
+                ]
+            }
         },
         {
-            "program": "minecraft:post/blit",
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "minecraft:post/blit",
             "inputs": [
                 { "sampler_name": "In", "target": "swap" }
             ],

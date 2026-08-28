@@ -1,9 +1,16 @@
-#version 150
+#version 330
 
 uniform sampler2D InSampler;
-uniform vec2 OutSize;
-uniform float Threshold;
-uniform float Intensity;
+
+layout(std140) uniform SamplerInfo {
+    vec2 OutSize;
+    vec2 InSize;
+};
+
+layout(std140) uniform BloomParams {
+    float Threshold;
+    float Intensity;
+};
 
 in vec2 texCoord;
 

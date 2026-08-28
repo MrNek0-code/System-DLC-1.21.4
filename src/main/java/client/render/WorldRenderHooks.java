@@ -37,6 +37,7 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.render.SkyRendering;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WeatherRendering;
+import net.minecraft.client.render.state.WeatherRenderState;
 import net.minecraft.client.render.WorldBorderRendering;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
@@ -466,12 +467,12 @@ public class WorldRenderHooks {
 
    @Hook(
       target = WeatherRendering.class,
-      method = "method_62316",
-      desc = "(Lnet/minecraft/class_1937;Lnet/minecraft/class_4597;IFLnet/minecraft/class_243;)V",
+      method = "method_62320",
+      desc = "(Lnet/minecraft/class_4597;Lnet/minecraft/class_243;Lnet/minecraft/class_12077;)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isWeatherRenderingWorldVertexConsumerProviderIntFloatVec3d(
-      WeatherRendering weatherRendering, World world2, VertexConsumerProvider vertexConsumerProvider, int count, float value, Vec3d vec3d
+   public static boolean isWeatherRenderingVertexConsumerProviderVec3dWeatherRenderState(
+      WeatherRendering weatherRendering, VertexConsumerProvider vertexConsumerProvider, Vec3d vec3d, WeatherRenderState weatherRenderState
    ) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
       return norender == null || !norender.check19();

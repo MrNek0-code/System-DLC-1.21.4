@@ -14,6 +14,7 @@ import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 
 @HookClass(ParticleManager.class)
 public class ParticleHooks {
@@ -67,11 +68,12 @@ public class ParticleHooks {
    }
 
    @Hook(
-      method = "method_3046",
+      target = World.class,
+      method = "method_31595",
       desc = "(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isParticleManagerBlockPosBlockState(ParticleManager particleManager, BlockPos blockPos, BlockState blockState) {
+   public static boolean isWorldBlockPosBlockState(World world2, BlockPos blockPos, BlockState blockState) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
       return norender == null || !norender.check21();
    }

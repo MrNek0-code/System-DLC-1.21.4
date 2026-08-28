@@ -1,9 +1,12 @@
-#version 150
+#version 330
 
 uniform sampler2D SceneSampler;
 uniform sampler2D BloomSampler;
 uniform sampler2D BloomMSampler;
-uniform float BloomBoost;
+
+layout(std140) uniform CompositeParams {
+    float BloomBoost;
+};
 
 in vec2 texCoord;
 

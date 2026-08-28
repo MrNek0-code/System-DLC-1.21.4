@@ -9,6 +9,7 @@ import client.module.visual.NoRender;
 import client.util.ReflectionCache;
 import client.util.UnsafeAccess;
 import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.entity.LivingEntity;
 
 @HookClass(LightmapTextureManager.class)
 public class LightmapHooks {
@@ -17,13 +18,13 @@ public class LightmapHooks {
    private static final long time = ReflectionCache.getLongByClassClass2(LightmapTextureManager.class, boolean.class);
 
    @Hook(
-      method = "method_42597",
-      desc = "(F)F",
+      method = "method_42596",
+      desc = "(Lnet/minecraft/class_1309;FF)F",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static float getFloatByLightmapTextureManagerFloat(LightmapTextureManager lightmapTextureManager, float value) {
+   public static float getFloatByLightmapTextureManagerLivingEntityFloatFloat(LightmapTextureManager lightmapTextureManager, LivingEntity livingEntity, float value, float value2) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
-      return norender != null && norender.check3() ? 0.0F : HandleInvoker.getFloatByObjectArray(lightmapTextureManager, value);
+      return norender != null && norender.check3() ? 0.0F : HandleInvoker.getFloatByObjectArray(lightmapTextureManager, livingEntity, value, value2);
    }
 
    @Hook(
