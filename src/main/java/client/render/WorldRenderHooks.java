@@ -41,7 +41,7 @@ import net.minecraft.client.render.WeatherRendering;
 import net.minecraft.client.render.WorldBorderRendering;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.client.util.math.MatrixStack;
@@ -63,15 +63,15 @@ public class WorldRenderHooks {
    private static final UnsafeAccess<SkyShader> unsafeAccess4 = new UnsafeAccess<>(SkyShader::getInstance);
    private static final UnsafeAccess<CustomFog> unsafeAccess5 = new UnsafeAccess<>(CustomFog::getInstance);
    private static final long time = ReflectionCache.getLongByClassClass2(WorldRenderer.class, ClientWorld.class);
-   private static final long time2 = ReflectionCache.getLongByClassClassInt(EntityRenderDispatcher.class, boolean.class, 0);
-   private static final long time3 = ReflectionCache.getLongByClassClassInt(EntityRenderDispatcher.class, boolean.class, 1);
+   private static final long time2 = ReflectionCache.getLongByClassClassInt(EntityRenderManager.class, boolean.class, 0);
+   private static final long time3 = ReflectionCache.getLongByClassClassInt(EntityRenderManager.class, boolean.class, 1);
    private static final WorldRenderContext worldRenderContext = new WorldRenderContext();
    private static final MatrixStack matrixStack = new MatrixStack();
    private static boolean flag;
    private static boolean flag2;
    private static Entity entity;
    private static AbstractClientPlayerEntity abstractClientPlayerEntity;
-   private static EntityRenderDispatcher entityRenderDispatcher;
+   private static EntityRenderManager entityRenderManager;
    private static boolean flag3;
    private static boolean flag4;
    private static Framebuffer framebuffer;
@@ -263,16 +263,16 @@ public class WorldRenderHooks {
                abstractClientPlayerEntity = clientplayerentity;
                flag2 = minecraftclient.options.getPerspective() == Perspective.FIRST_PERSON;
                entity = flag2 ? minecraftclient.getCameraEntity() : null;
-               entityRenderDispatcher = minecraftclient.getEntityRenderDispatcher();
+               entityRenderManager = minecraftclient.getEntityRenderDispatcher();
                framebuffer = framebufferx;
                framebuffer2 = PlayerOutlineMaskEffect.getSimpleFramebufferAsFramebuffer();
                framebuffer3 = PlayerOutlineMaskEffect.getSimpleFramebuffer2AsFramebuffer();
                playerESP = playeresp;
                flag5 = flagx;
-               flag3 = UnsafeAccess.unsafe.getBoolean(entityRenderDispatcher, time2);
-               flag4 = UnsafeAccess.unsafe.getBoolean(entityRenderDispatcher, time3);
-               UnsafeAccess.unsafe.putBoolean(entityRenderDispatcher, time2, false);
-               UnsafeAccess.unsafe.putBoolean(entityRenderDispatcher, time3, false);
+               flag3 = UnsafeAccess.unsafe.getBoolean(entityRenderManager, time2);
+               flag4 = UnsafeAccess.unsafe.getBoolean(entityRenderManager, time3);
+               UnsafeAccess.unsafe.putBoolean(entityRenderManager, time2, false);
+               UnsafeAccess.unsafe.putBoolean(entityRenderManager, time3, false);
                flag = framebuffer2 != null;
             }
          }
@@ -309,9 +309,9 @@ public class WorldRenderHooks {
 
    private static void update() {
       flag = false;
-      if (entityRenderDispatcher != null) {
-         UnsafeAccess.unsafe.putBoolean(entityRenderDispatcher, time2, flag3);
-         UnsafeAccess.unsafe.putBoolean(entityRenderDispatcher, time3, flag4);
+      if (entityRenderManager != null) {
+         UnsafeAccess.unsafe.putBoolean(entityRenderManager, time2, flag3);
+         UnsafeAccess.unsafe.putBoolean(entityRenderManager, time3, flag4);
       }
 
       if (framebuffer != null) {
@@ -320,7 +320,7 @@ public class WorldRenderHooks {
 
       abstractClientPlayerEntity = null;
       entity = null;
-      entityRenderDispatcher = null;
+      entityRenderManager = null;
       framebuffer = null;
       framebuffer2 = null;
       framebuffer3 = null;
@@ -444,7 +444,7 @@ public class WorldRenderHooks {
                            framebufferx.beginWrite(false);
 
                            try {
-                              entityRenderDispatcher.render(
+                              entityRenderManager.render(
                                  abstractclientplayerentity,
                                  d0 - value,
                                  d1 - value2,
@@ -452,7 +452,7 @@ public class WorldRenderHooks {
                                  value4,
                                  matrixStack,
                                  layeredbuffersource,
-                                 entityRenderDispatcher.getLight(abstractclientplayerentity, value4)
+                                 entityRenderManager.getLight(abstractclientplayerentity, value4)
                               );
                               layeredbuffersource.update();
                               if (flag1) {

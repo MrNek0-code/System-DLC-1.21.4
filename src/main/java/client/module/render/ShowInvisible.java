@@ -10,7 +10,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -61,7 +61,7 @@ public class ShowInvisible extends Module {
          double d0 = vec3d.x;
          double d1 = vec3d.y;
          double d2 = vec3d.z;
-         EntityRenderDispatcher entityrenderdispatcher = minecraftclient.getEntityRenderDispatcher();
+         EntityRenderManager entityrenderdispatcher = minecraftclient.getEntityRenderDispatcher();
          Immediate immediate = minecraftclient.getBufferBuilders().getEntityVertexConsumers();
          float f1 = this.alfa.getValueAsFloat();
          RenderSystem.enableBlend();

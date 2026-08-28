@@ -20,7 +20,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRenderers;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
@@ -39,15 +39,15 @@ import net.minecraft.world.WorldView;
 import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
 
-@HookClass(EntityRenderDispatcher.class)
+@HookClass(EntityRenderManager.class)
 public class EntityDispatcherHooks {
-   private static final long time = ReflectionCache.getLongByClassClass2(EntityRenderDispatcher.class, World.class);
-   private static final long time2 = ReflectionCache.getLongByClassClass2(EntityRenderDispatcher.class, Quaternionf.class);
-   private static final long time3 = ReflectionCache.getLongByClassClassInt(EntityRenderDispatcher.class, boolean.class, 0);
-   private static final long time4 = ReflectionCache.getLongByClassClassInt(EntityRenderDispatcher.class, boolean.class, 1);
-   private static final MethodHandle methodHandle = MethodIndex.getMethodHandleByClassInt(EntityRenderDispatcher.class, 16);
-   private static final MethodHandle methodHandle2 = MethodIndex.getMethodHandleByClassInt(EntityRenderDispatcher.class, 13);
-   private static final MethodHandle methodHandle3 = MethodIndex.getMethodHandleByClassInt(EntityRenderDispatcher.class, 14);
+   private static final long time = ReflectionCache.getLongByClassClass2(EntityRenderManager.class, World.class);
+   private static final long time2 = ReflectionCache.getLongByClassClass2(EntityRenderManager.class, Quaternionf.class);
+   private static final long time3 = ReflectionCache.getLongByClassClassInt(EntityRenderManager.class, boolean.class, 0);
+   private static final long time4 = ReflectionCache.getLongByClassClassInt(EntityRenderManager.class, boolean.class, 1);
+   private static final MethodHandle methodHandle = MethodIndex.getMethodHandleByClassInt(EntityRenderManager.class, 16);
+   private static final MethodHandle methodHandle2 = MethodIndex.getMethodHandleByClassInt(EntityRenderManager.class, 13);
+   private static final MethodHandle methodHandle3 = MethodIndex.getMethodHandleByClassInt(EntityRenderManager.class, 14);
    private static final Quaternionf quaternionf = new Quaternionf();
    private static final UnsafeAccess<NoRender> unsafeAccess = new UnsafeAccess<>(NoRender.class);
    private static final UnsafeAccess<ShowInvisible> unsafeAccess2 = new UnsafeAccess<>(ShowInvisible::getInstance);
@@ -66,7 +66,7 @@ public class EntityDispatcherHooks {
       getInjectPoint = InjectPoint.REPLACE
    )
    public static void onEntityRenderDispatcherEntityDoubleDoubleDoubleFloatMatrixStackVertexConsumerProviderIntEntityRenderer(
-      EntityRenderDispatcher entityRenderDispatcher,
+      EntityRenderManager entityRenderManager,
       Entity entity2,
       double value,
       double value2,
@@ -112,10 +112,10 @@ public class EntityDispatcherHooks {
             }
 
             if (entityrenderstate.onFire) {
-               Quaternionf quaternionfx = (Quaternionf)ReflectionCache.getObjectByObjectLong(entityRenderDispatcher, time2);
+               Quaternionf quaternionfx = (Quaternionf)ReflectionCache.getObjectByObjectLong(entityRenderManager, time2);
                if (quaternionfx != null && methodHandle3 != null) {
                   methodHandle3.invoke(
-                     (EntityRenderDispatcher)entityRenderDispatcher,
+                     (EntityRenderManager)entityRenderManager,
                      (MatrixStack)matrixStack,
                      (VertexConsumerProvider)vertexConsumerProvider,
                      (EntityRenderState)entityrenderstate,
@@ -128,14 +128,14 @@ public class EntityDispatcherHooks {
                matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
-            boolean flag2 = UnsafeAccess.unsafe.getBoolean(entityRenderDispatcher, time3);
+            boolean flag2 = UnsafeAccess.unsafe.getBoolean(entityRenderManager, time3);
             boolean flag1 = norender != null && norender.check5();
-            if (!flag1 && (Boolean)entityRenderDispatcher.gameOptions.getEntityShadows().getValue() && flag2 && !entityrenderstate.invisible) {
+            if (!flag1 && (Boolean)entityRenderManager.gameOptions.getEntityShadows().getValue() && flag2 && !entityrenderstate.invisible) {
                float f = 0.15F;
                double d3 = entityrenderstate.squaredDistanceToCamera;
                float f1 = (float)((1.0 - d3 / 256.0) * 1.0);
                if (f1 > 0.0F && methodHandle != null) {
-                  World world = (World)ReflectionCache.getObjectByObjectLong(entityRenderDispatcher, time);
+                  World world = (World)ReflectionCache.getObjectByObjectLong(entityRenderManager, time);
                   methodHandle.invoke(
                      (MatrixStack)matrixStack, (VertexConsumerProvider)vertexConsumerProvider, (EntityRenderState)entityrenderstate, (float)f1, (float)value4, (WorldView)world, (float)f
                   );
@@ -146,7 +146,7 @@ public class EntityDispatcherHooks {
                matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
-            boolean flag3 = UnsafeAccess.unsafe.getBoolean(entityRenderDispatcher, time4);
+            boolean flag3 = UnsafeAccess.unsafe.getBoolean(entityRenderManager, time4);
             boolean flag4 = false;
             if (entity2 instanceof PlayerEntity && entityrenderstate.invisible) {
                flag4 = showinvisible != null && showinvisible.check3();
@@ -180,7 +180,7 @@ public class EntityDispatcherHooks {
       getInjectPoint = InjectPoint.CANCELLABLE
    )
    public static boolean isEntityRenderDispatcherEntityFrustumDoubleDoubleDouble(
-      EntityRenderDispatcher entityRenderDispatcher, Entity entity2, Frustum frustum, double value, double value2, double value3
+      EntityRenderManager entityRenderManager, Entity entity2, Frustum frustum, double value, double value2, double value3
    ) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
       return norender == null || !norender.check13() || !(entity2 instanceof ExperienceBottleEntity);

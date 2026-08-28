@@ -6,7 +6,7 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EntityPose;
@@ -64,7 +64,7 @@ public class FakePlayerCopy {
          double d0 = this.vec3d.x - vec3dx.x;
          double d1 = this.vec3d.y - vec3dx.y;
          double d2 = this.vec3d.z - vec3dx.z;
-         EntityRenderDispatcher entityrenderdispatcher = Feature.mc.getEntityRenderDispatcher();
+         EntityRenderManager entityrenderdispatcher = Feature.mc.getEntityRenderDispatcher();
          Immediate immediate = Feature.mc.getBufferBuilders().getEntityVertexConsumers();
          int i = entityrenderdispatcher.getLight(this.otherClientPlayerEntity, f);
          entityrenderdispatcher.render(this.otherClientPlayerEntity, d0, d1, d2, f, matrixstack, immediate, i);
