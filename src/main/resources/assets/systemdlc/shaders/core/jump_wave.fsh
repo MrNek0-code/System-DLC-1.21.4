@@ -1,17 +1,18 @@
-#version 150
+#version 330
 
-in vec2 uv;
-
+in vec2 vUv;
 uniform sampler2D SceneSampler;
 
-uniform float uProgress;
-uniform float uStrength;
-uniform float uFade;
-uniform vec3 uCrestColor;
+
 
 out vec4 fragColor;
 
 const float RING_WIDTH = 0.30;
+
+#define uProgress (vP0.x)
+#define uStrength (vP0.y)
+#define uFade (vP0.z)
+#define uCrestColor (vec3(vP0.w, vP1.x, vP1.y))
 
 void main() {
     // Квад в [-1, 1], расстояние от точки прыжка.

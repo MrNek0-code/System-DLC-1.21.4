@@ -14,30 +14,22 @@ import client.util.MathUtil;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import java.util.List;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
+import client.render.SystemShader;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.world.World;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public class TargetESP extends Module {
-   private static final ShaderProgramKey shaderProgramKey = new ShaderProgramKey(
-      Identifier.ofVanilla("core/targetesp_glow"), VertexFormats.POSITION_TEXTURE_COLOR, Defines.EMPTY
-   );
    private ListSetting effect;
    private ColorSetting color;
    private SliderSetting speed;
@@ -63,8 +55,6 @@ public class TargetESP extends Module {
    private boolean flag3;
    private boolean flag4;
    private long time2;
-   private ShaderProgram shaderProgram;
-   private int value243;
    private final ParticleBuffer particleBuffer;
    private final Vector3f vector3f;
    private final Vector3f vector3f2;
@@ -172,7 +162,6 @@ public class TargetESP extends Module {
    public void onDisable() {
       this.livingEntity = null;
       this.livingEntity2 = null;
-      this.shaderProgram = null;
       this.update12();
    }
 
@@ -186,8 +175,7 @@ public class TargetESP extends Module {
             boolean flagx = this.livingEntity != null && this.flag3 && f1 > 0.03F;
             boolean flag1 = this.livingEntity2 != null && this.flag4 && f2 > 0.03F;
             if (flagx || flag1) {
-               ShaderProgram shaderprogram = this.getShaderProgram();
-               if (shaderprogram != null) {
+               if (!ResourceManagerHooks.isFlag4()) {
                   int k = this.color.getInt();
                   float f4 = 1.2F;
                   int j = k;
@@ -196,12 +184,9 @@ public class TargetESP extends Module {
                   Camera camera = worldRenderContext.getCamera();
                   this.vector3f.set(1.0F, 0.0F, 0.0F).rotate(camera.getRotation());
                   this.vector3f2.set(0.0F, 1.0F, 0.0F).rotate(camera.getRotation());
-                  Matrix4f matrix4f = worldRenderContext.getMatrixStack().peek().getPositionMatrix();
-                  boolean flag2x = MathUtil.isInt(i);
-                  this.onBooleanShaderProgram(flag2x, shaderprogram);
-
+                  Matrix4f matrix4f = SystemShader.toClip(worldRenderContext.getMatrixStack().peek().getPositionMatrix());
                   try {
-                     BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+                     BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, SystemShader.spriteFormat(true, 0));
                      if (flag1) {
                         float f3 = getFloatByFloatFloatFloat(this.value242, this.value240, f);
                         boolean flag3x = false;
@@ -222,7 +207,7 @@ public class TargetESP extends Module {
 
                      BuiltBuffer builtbuffer = bufferbuilder.endNullable();
                      if (builtbuffer != null) {
-                        BufferRenderer.drawWithGlobalProgram(builtbuffer);
+                        SystemShader.spriteLayer("targetesp_glow", true, 0, null).draw(builtbuffer);
                      }
                   } finally {
                      update11();
@@ -238,29 +223,6 @@ public class TargetESP extends Module {
       return Math.abs(f) < 0.001F ? value2 : value + f * value3;
    }
 
-   private ShaderProgram getShaderProgram() {
-      if (ResourceManagerHooks.isFlag4()) {
-         return null;
-      } else {
-         int i = ResourceManagerHooks.getInt();
-         if (i != this.value243) {
-            this.shaderProgram = null;
-            this.value243 = i;
-         }
-
-         if (this.shaderProgram != null) {
-            return this.shaderProgram;
-         } else {
-            try {
-               this.shaderProgram = this.client().getShaderLoader().getOrCreateProgram(shaderProgramKey);
-            } catch (Throwable throwable) {
-               return null;
-            }
-
-            return this.shaderProgram;
-         }
-      }
-   }
 
    private void onBufferBuilderTargetEffectFloatFloatCameraIntFloatLivingEntityBooleanMatrix4f(
       BufferBuilder bufferBuilder, TargetEffect targetEffect, float value, float value2, Camera camera, int count, float value3, LivingEntity livingEntity, boolean flag, Matrix4f matrix4f
@@ -337,12 +299,6 @@ public class TargetESP extends Module {
       }
    }
 
-   private void onBooleanShaderProgram(boolean flag, ShaderProgram shaderProgram) {
-      if (!flag) {
-      } else {
-      }
-
-   }
 
    @Override
    public void onEnable() {

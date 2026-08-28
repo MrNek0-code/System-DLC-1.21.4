@@ -13,31 +13,22 @@ import client.util.JumpCircle;
 import client.util.JumpWave;
 import client.util.StringParts;
 import client.render.SystemDraw;
+import client.render.SystemShader;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.GlUniform;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 public class JumpCircles extends Module {
-   private static final ShaderProgramKey shaderProgramKey = new ShaderProgramKey(
-      Identifier.ofVanilla("core/jump_circle"), VertexFormats.POSITION_TEXTURE, Defines.EMPTY
-   );
-   private static final ShaderProgramKey shaderProgramKey2 = new ShaderProgramKey(
-      Identifier.ofVanilla("core/jump_wave"), VertexFormats.POSITION_TEXTURE, Defines.EMPTY
-   );
    private static final List<String> list = List.of("Обычный", "Волна");
    private ListSetting mode;
    private SliderSetting dlitelnost;
@@ -50,16 +41,6 @@ public class JumpCircles extends Module {
    private final List<JumpCircle> list2;
    private final List<JumpWave> list3;
    private final SnapshotFramebuffer snapshotFramebuffer;
-   private int value235;
-   private ShaderProgram shaderProgram;
-   private GlUniform glUniform;
-   private GlUniform glUniform2;
-   private GlUniform glUniform3;
-   private ShaderProgram shaderProgram2;
-   private GlUniform glUniform4;
-   private GlUniform glUniform5;
-   private GlUniform glUniform6;
-   private GlUniform glUniform7;
 
    public JumpCircles() {
       super("JumpCircles", Category.VISUAL);
@@ -119,26 +100,6 @@ public class JumpCircles extends Module {
       return !this.check3();
    }
 
-   private void update11() {
-      int i = ResourceManagerHooks.getInt();
-      if (i != this.value235 || this.shaderProgram == null || this.shaderProgram2 == null) {
-         this.value235 = i;
-         this.shaderProgram = this.getShaderProgramByShaderProgramKey(shaderProgramKey);
-         if (this.shaderProgram != null) {
-            this.glUniform = this.shaderProgram.getUniform("uTime");
-            this.glUniform2 = this.shaderProgram.getUniform("uAlpha");
-            this.glUniform3 = this.shaderProgram.getUniform("uTint");
-         }
-
-         this.shaderProgram2 = this.getShaderProgramByShaderProgramKey(shaderProgramKey2);
-         if (this.shaderProgram2 != null) {
-            this.glUniform4 = this.shaderProgram2.getUniform("uProgress");
-            this.glUniform5 = this.shaderProgram2.getUniform("uStrength");
-            this.glUniform6 = this.shaderProgram2.getUniform("uFade");
-            this.glUniform7 = this.shaderProgram2.getUniform("uCrestColor");
-         }
-      }
-   }
 
    private static float getFloatByFloat2(float value) {
       float f = 1.0F - MathHelper.clamp(value, 0.0F, 1.0F);
@@ -153,8 +114,6 @@ public class JumpCircles extends Module {
    public void onDisable() {
       this.update12();
       this.snapshotFramebuffer.update();
-      this.shaderProgram = null;
-      this.shaderProgram2 = null;
    }
 
    @Override
@@ -166,8 +125,7 @@ public class JumpCircles extends Module {
             this.list3.removeIf(p0 -> JumpCircles.isLongJumpWave(i, p0));
             if (!this.list2.isEmpty() || !this.list3.isEmpty()) {
                if (!ResourceManagerHooks.isFlag4()) {
-                  this.update11();
-                  Matrix4f matrix4f = worldRenderContext.getMatrixStack().peek().getPositionMatrix();
+                  Matrix4f matrix4f = SystemShader.toClip(worldRenderContext.getMatrixStack().peek().getPositionMatrix());
                   Vec3d vec3d = worldRenderContext.getCamera().getPos();
                   int j = this.color.getInt3();
                   float f = (float)(i % 1000000L) / 1000.0F;
@@ -210,95 +168,86 @@ public class JumpCircles extends Module {
    }
 
    private void onVec3dFloatLongMatrix4fInt(Vec3d vec3d2, float value, long time, Matrix4f matrix4f, int count) {
-      if (this.shaderProgram != null && !this.list2.isEmpty()) {
+      if (!this.list2.isEmpty()) {
          float f = this.radius.getValueAsFloat();
          if (!(f <= 0.0F)) {
-            if (this.glUniform != null) {
-               this.glUniform.set(value);
-            }
-
-            if (this.glUniform3 != null) {
-               this.glUniform3.set((count >> 16 & 0xFF) * 0.003921569F, (count >> 8 & 0xFF) * 0.003921569F, (count & 0xFF) * 0.003921569F);
-            }
+            // 1.21.11 port: uTime/uAlpha/uTint as per-vertex attributes P0..P1
+            RenderLayer renderlayer = SystemShader.spriteLayer("jump_circle", false, 2, null);
+            float f5 = (count >> 16 & 0xFF) * 0.003921569F;
+            float f6 = (count >> 8 & 0xFF) * 0.003921569F;
+            float f7 = (count & 0xFF) * 0.003921569F;
 
             for (JumpCircle jumpcircle : this.list2) {
                float f1 = jumpcircle.getFloatByLong(time);
-               if (this.glUniform2 != null) {
-                  this.glUniform2.set(1.0F - f1);
-               }
-
+               float[] af = new float[]{value, 1.0F - f1, f5, f6, f7, 0.0F, 0.0F, 0.0F};
                Vec3d vec3d1 = jumpcircle.getPos();
                float f4 = f * getFloatByFloat2(f1);
                float f3 = 0.04F;
                float f2 = f4;
                Vec3d vec3d = vec3d1;
-               this.onFloatVec3dMatrix4fVec3dFloat(f2, vec3d2, matrix4f, vec3d, f3);
+               this.onFloatVec3dMatrix4fVec3dFloatRenderLayerFloatArray(f2, vec3d2, matrix4f, vec3d, f3, renderlayer, af);
             }
          }
       }
    }
 
    private void onIntLongVec3dMatrix4f(int count, long time, Vec3d vec3d2, Matrix4f matrix4f) {
-      if (this.shaderProgram2 != null && !this.list3.isEmpty()) {
-         if (this.glUniform7 != null) {
-            this.glUniform7.set((count >> 16 & 0xFF) * 0.003921569F, (count >> 8 & 0xFF) * 0.003921569F, (count & 0xFF) * 0.003921569F);
-         }
+      if (!this.list3.isEmpty()) {
+         // 1.21.11 port: uProgress/uStrength/uFade/uCrestColor as per-vertex attributes;
+         // SceneSampler binds through a RenderSetup texture supplier (snapshot framebuffer).
+         float f8 = (count >> 16 & 0xFF) * 0.003921569F;
+         float f9 = (count >> 8 & 0xFF) * 0.003921569F;
+         float f10 = (count & 0xFF) * 0.003921569F;
+         java.util.function.Supplier<com.mojang.blaze3d.textures.GpuTexture> supplier = () -> {
+            SimpleFramebuffer simpleframebuffer = this.snapshotFramebuffer.getSimpleFramebuffer();
+            return simpleframebuffer == null ? null : simpleframebuffer.getColorAttachment();
+         };
+         RenderLayer renderlayer = SystemShader.spriteLayer("jump_wave", false, 2, supplier);
 
          for (JumpWave jumpwave : this.list3) {
             float f = jumpwave.getFloatByLong(time);
             float f1 = getFloatByFloat3(f);
             if (!(jumpwave.getStrength() <= 0.001F) && !(f1 <= 0.003F)) {
-               SimpleFramebuffer simpleframebuffer = this.snapshotFramebuffer.getSimpleFramebuffer();
-               if (simpleframebuffer == null) {
+               if (this.snapshotFramebuffer.getSimpleFramebuffer() == null) {
                   return;
                }
 
-               this.shaderProgram2.addSamplerTexture("SceneSampler", simpleframebuffer.getColorAttachment());
-               if (this.glUniform4 != null) {
-                  this.glUniform4.set(getFloatByFloat2(f));
-               }
-
-               if (this.glUniform5 != null) {
-                  this.glUniform5.set(jumpwave.getStrength());
-               }
-
-               if (this.glUniform6 != null) {
-                  this.glUniform6.set(f1);
-               }
-
+               float[] af = new float[]{getFloatByFloat2(f), jumpwave.getStrength(), f1, f8, f9, f10, 0.0F, 0.0F};
                Vec3d vec3d1 = jumpwave.getPos();
                float f4 = jumpwave.getMaxRadius();
                float f3 = 0.03F;
                float f2 = f4;
                Vec3d vec3d = vec3d1;
-               this.onFloatVec3dMatrix4fVec3dFloat(f2, vec3d2, matrix4f, vec3d, f3);
+               this.onFloatVec3dMatrix4fVec3dFloatRenderLayerFloatArray(f2, vec3d2, matrix4f, vec3d, f3, renderlayer, af);
             }
          }
       }
    }
 
-   private ShaderProgram getShaderProgramByShaderProgramKey(ShaderProgramKey shaderProgramKey) {
-      try {
-         return this.client().getShaderLoader().getOrCreateProgram(shaderProgramKey);
-      } catch (Throwable throwable) {
-         return null;
-      }
-   }
 
    private boolean check3() {
       return this.mode.isString("Обычный");
    }
 
-   private void onFloatVec3dMatrix4fVec3dFloat(float value, Vec3d vec3d, Matrix4f matrix4f, Vec3d vec3d2, float value2) {
+   private void onFloatVec3dMatrix4fVec3dFloatRenderLayerFloatArray(
+      float value, Vec3d vec3d, Matrix4f matrix4f, Vec3d vec3d2, float value2, RenderLayer renderLayer, float[] params
+   ) {
       float f = (float)(vec3d2.x - vec3d.x);
       float f1 = (float)(vec3d2.y + value2 - vec3d.y);
       float f2 = (float)(vec3d2.z - vec3d.z);
-      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, SystemShader.spriteFormat(false, 2));
       bufferbuilder.vertex(matrix4f, f + value, f1, f2 + value).texture(1.0F, 1.0F);
+      SystemShader.writeParams(bufferbuilder, 2, params);
       bufferbuilder.vertex(matrix4f, f + value, f1, f2 - value).texture(1.0F, 0.0F);
+      SystemShader.writeParams(bufferbuilder, 2, params);
       bufferbuilder.vertex(matrix4f, f - value, f1, f2 - value).texture(0.0F, 0.0F);
+      SystemShader.writeParams(bufferbuilder, 2, params);
       bufferbuilder.vertex(matrix4f, f - value, f1, f2 + value).texture(0.0F, 1.0F);
-      SystemDraw.drawColored(bufferbuilder, true);
+      SystemShader.writeParams(bufferbuilder, 2, params);
+      BuiltBuffer builtbuffer = bufferbuilder.end();
+      if (builtbuffer != null) {
+         renderLayer.draw(builtbuffer);
+      }
    }
 
    @Override

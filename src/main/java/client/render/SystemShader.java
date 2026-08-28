@@ -137,5 +137,94 @@ public final class SystemShader {
          }
       }
    }
+
+   // ------------------------------------------------------------------
+   // World-space sprite effects (1.21.11 port of AttackEffects/JumpCircles/TargetESP)
+   //
+   // Positions are transformed to clip space on the CPU (view * projection); former
+   // uniforms ride as per-vertex attributes P0..P5 exactly like the sky pipelines,
+   // but each quad carries its own params (per-entry progress/seed/tint/...).
+   // ------------------------------------------------------------------
+   private static final Map<String, RenderLayer> SPRITE_LAYERS = new HashMap<>();
+   private static final VertexFormatElement[] SPRITE_PARAMS = new VertexFormatElement[6];
+   private static final VertexFormat[] SPRITE_FORMATS = new VertexFormat[7];
+   private static final VertexFormat[] SPRITE_COLOR_FORMATS = new VertexFormat[7];
+
+   static {
+      for (int i = 0; i < SPRITE_PARAMS.length; i++) {
+         // ids 20..25 sit above the sky params (10..16) and every vanilla element
+         SPRITE_PARAMS[i] = VertexFormatElement.register(20 + i, 4, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, i);
+      }
+   }
+
+   public static VertexFormat spriteFormat(boolean withColor, int params) {
+      VertexFormat[] cache = withColor ? SPRITE_COLOR_FORMATS : SPRITE_FORMATS;
+      if (cache[params] == null) {
+         VertexFormat.Builder builder = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("UV0", VertexFormatElement.UV);
+         if (withColor) {
+            builder.add("Color", VertexFormatElement.COLOR);
+         }
+
+         for (int i = 0; i < params; i++) {
+            builder.add("P" + i, SPRITE_PARAMS[i]);
+         }
+
+         cache[params] = builder.build();
+      }
+
+      return cache[params];
+   }
+
+   /**
+    * RenderLayer for a world-space sprite program in systemdlc:core/{name}. When {@code sampler} is
+    * non-null the pipeline gets a "SceneSampler" bound to that framebuffer texture (jump_wave style).
+    */
+   public static RenderLayer spriteLayer(String name, boolean withColor, int params, Supplier<GpuTexture> sampler) {
+      String key = name + (withColor ? "+c" : "") + params + (sampler != null ? "+s" : "");
+      RenderLayer layer = SPRITE_LAYERS.get(key);
+      if (layer == null) {
+         RenderPipeline.Builder builder = RenderPipeline.builder()
+            .withLocation(Identifier.of("systemdlcrecovered", "pipeline/" + key))
+            .withVertexShader(Identifier.of("systemdlc", "core/sprite"))
+            .withFragmentShader(Identifier.of("systemdlc", "core/" + name))
+            .withVertexFormat(spriteFormat(withColor, params), VertexFormat.DrawMode.QUADS)
+            .withDepthTestFunction(DepthTestFunction.ALWAYS)
+            .withDepthWrite(false)
+            .withCull(false)
+            .withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA));
+         if (sampler != null) {
+            builder.withSampler("SceneSampler");
+         }
+
+         RenderPipeline pipeline = builder.build();
+         RenderSetup.Builder setup = RenderSetup.builder(pipeline);
+         if (sampler != null) {
+            setup.texture("SceneSampler", Identifier.of("systemdlcrecovered", "textures/effect/snapshot"), sampler);
+         }
+
+         layer = RenderLayer.of("systemdlc_" + key, setup.build());
+         SPRITE_LAYERS.put(key, layer);
+      }
+
+      return layer;
+   }
+
+   /** Writes {@code count} vec4 param attributes (values packed 4 floats per attribute). */
+   public static void writeParams(BufferBuilder builder, int count, float[] p) {
+      for (int i = 0; i < count; i++) {
+         long address = builder.beginElement(SPRITE_PARAMS[i]);
+
+         for (int j = 0; j < 4; j++) {
+            org.lwjgl.system.MemoryUtil.memPutFloat(address + j * 4L, p[i * 4 + j]);
+         }
+      }
+   }
+
+   /** view -> clip matrix (projection taken from the live game renderer). */
+   public static org.joml.Matrix4f toClip(org.joml.Matrix4f view) {
+      net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
+      return new org.joml.Matrix4f(client.gameRenderer.getProjectionMatrix(1.0F)).mul(view);
+   }
 }
+
 

@@ -1,13 +1,7 @@
-#version 150
+#version 330
 
-in vec2 localUv;
+in vec2 vUv;
 
-uniform float uTime;
-uniform float uProgress;
-uniform float uSeed;
-uniform float uTemperature;
-uniform float uBrightness;
-uniform vec3 uTint;
 
 out vec4 fragColor;
 
@@ -37,6 +31,13 @@ float fbm2(vec2 p) {
     s += 0.4 * vnoise(p * 2.07 + vec2(9.2, 4.7));
     return s;
 }
+
+#define uTime (vP0.x)
+#define uProgress (vP0.y)
+#define uSeed (vP0.z)
+#define uTemperature (vP0.w)
+#define uBrightness (vP1.x)
+#define uTint (vec3(vP1.y, vP1.z, vP1.w))
 
 void main() {
     // r = 1.0 — номинальный радиус эффекта, хвост кольца живёт до 1.4.

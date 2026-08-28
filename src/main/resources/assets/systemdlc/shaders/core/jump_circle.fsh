@@ -1,10 +1,7 @@
-#version 150
+#version 330
 
-in vec2 uv;
+in vec2 vUv;
 
-uniform float uTime;
-uniform float uAlpha;
-uniform vec3 uTint;
 
 out vec4 fragColor;
 
@@ -81,6 +78,10 @@ vec3 circleIllumination(vec2 fragment, float radius) {
 
     return color;
 }
+
+#define uTime (vP0.x)
+#define uAlpha (vP0.y)
+#define uTint (vec3(vP0.z, vP0.w, vP1.x))
 
 void main() {
     vec2 fragPos = (uv - 0.5) * 2.0;

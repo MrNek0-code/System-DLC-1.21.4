@@ -1,9 +1,10 @@
-#version 150
+#version 330
 
 in vec2 vUv;
 in vec4 vColor;
 
 out vec4 fragColor;
+
 
 void main() {
     vec2 p = vUv * 2.0 - 1.0;

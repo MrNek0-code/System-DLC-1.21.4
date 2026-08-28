@@ -14,23 +14,20 @@ import client.util.AttackEffectEntry;
 import client.util.MathUtil;
 import client.util.StringParts;
 import client.render.SystemDraw;
+import client.render.SystemShader;
 import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.GlUniform;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
 import com.mojang.blaze3d.vertex.VertexFormat.DrawMode;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -41,7 +38,6 @@ import org.joml.Vector3f;
 public class AttackEffects extends Module {
    private static final List<String> list = List.of("Плазма", "Искры", "Волна", "Слэш");
    private static final String[] stringArray = new String[]{"plasma_pinch", "attack_sparks", "attack_shock", "attack_slash"};
-   private static final ShaderProgramKey[] shaderProgramKeyArray = getShaderProgramKeyArray();
    private ListSetting effect;
    private SliderSetting radius;
    private SliderSetting temperatura;
@@ -56,15 +52,6 @@ public class AttackEffects extends Module {
    private int value236;
    private final Vector3f vector3f;
    private final Vector3f vector3f2;
-   private ShaderProgram shaderProgram;
-   private int value237;
-   private int value238;
-   private GlUniform glUniform;
-   private GlUniform glUniform2;
-   private GlUniform glUniform3;
-   private GlUniform glUniform4;
-   private GlUniform glUniform5;
-   private GlUniform glUniform6;
 
    public AttackEffects() {
       super("AttackEffects", Category.VISUAL);
@@ -113,8 +100,6 @@ public class AttackEffects extends Module {
    @Override
    public void onDisable() {
       this.list2.clear();
-      this.shaderProgram = null;
-      this.value237 = -1;
    }
 
    @Override
@@ -131,46 +116,26 @@ public class AttackEffects extends Module {
                Matrix4f matrix4f = worldRenderContext.getMatrixStack().peek().getPositionMatrix();
                float f = (float)(i % 100000L) / 1000.0F;
 
+               // 1.21.11 port: former uniforms (uTime/uProgress/uSeed/uTemperature/uBrightness/uTint)
+               // ride as per-vertex attributes; positions go to clip space on the CPU.
+               Matrix4f matrix4f2 = SystemShader.toClip(matrix4f);
+
                try {
                   for (AttackEffectEntry attackeffectentry : this.list2) {
-                     ShaderProgram shaderprogram = this.getShaderProgramByInt(attackeffectentry.getEffect());
-                     if (shaderprogram != null) {
-                        if (MathUtil.isInt(attackeffectentry.getColor())) {
-                        } else {
-                        }
-
-                        float f1 = Math.min(1.0F, (float)(i - attackeffectentry.getStartMs()) / (float)attackeffectentry.getDurationMs());
-                        if (this.glUniform != null) {
-                           this.glUniform.set(f);
-                        }
-
-                        if (this.glUniform2 != null) {
-                           this.glUniform2.set(f1);
-                        }
-
-                        if (this.glUniform3 != null) {
-                           this.glUniform3.set(attackeffectentry.getSeed());
-                        }
-
-                        if (this.glUniform4 != null) {
-                           this.glUniform4.set(attackeffectentry.getTemperature());
-                        }
-
-                        if (this.glUniform5 != null) {
-                           this.glUniform5.set(attackeffectentry.getBrightness());
-                        }
-
-                        if (this.glUniform6 != null) {
-                           this.glUniform6
-                              .set(
-                                 (attackeffectentry.getColor() >> 16 & 0xFF) * 0.003921569F,
-                                 (attackeffectentry.getColor() >> 8 & 0xFF) * 0.003921569F,
-                                 (attackeffectentry.getColor() & 0xFF) * 0.003921569F
-                              );
-                        }
-
-                        this.onMatrix4fAttackEffectEntryVec3d(matrix4f, attackeffectentry, vec3d);
-                     }
+                     float f1 = Math.min(1.0F, (float)(i - attackeffectentry.getStartMs()) / (float)attackeffectentry.getDurationMs());
+                     float[] af = new float[]{
+                        f,
+                        f1,
+                        attackeffectentry.getSeed(),
+                        attackeffectentry.getTemperature(),
+                        attackeffectentry.getBrightness(),
+                        (attackeffectentry.getColor() >> 16 & 0xFF) * 0.003921569F,
+                        (attackeffectentry.getColor() >> 8 & 0xFF) * 0.003921569F,
+                        (attackeffectentry.getColor() & 0xFF) * 0.003921569F
+                     };
+                     this.onMatrix4fAttackEffectEntryVec3dFloatArrayRenderLayer(
+                        matrix4f2, attackeffectentry, vec3d, af, SystemShader.spriteLayer(stringArray[attackeffectentry.getEffect()], false, 2, null)
+                     );
                   }
                } finally {
                }
@@ -179,7 +144,9 @@ public class AttackEffects extends Module {
       }
    }
 
-   private void onMatrix4fAttackEffectEntryVec3d(Matrix4f matrix4f, AttackEffectEntry attackEffectEntry, Vec3d vec3d) {
+   private void onMatrix4fAttackEffectEntryVec3dFloatArrayRenderLayer(
+      Matrix4f matrix4f, AttackEffectEntry attackEffectEntry, Vec3d vec3d, float[] params, RenderLayer layer
+   ) {
       float f = (float)(attackEffectEntry.getPos().x - vec3d.x);
       float f1 = (float)(attackEffectEntry.getPos().y - vec3d.y);
       float f2 = (float)(attackEffectEntry.getPos().z - vec3d.z);
@@ -190,47 +157,21 @@ public class AttackEffects extends Module {
       float f7 = this.vector3f2.x * f3;
       float f8 = this.vector3f2.y * f3;
       float f9 = this.vector3f2.z * f3;
-      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+      BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.QUADS, SystemShader.spriteFormat(false, 2));
       bufferbuilder.vertex(matrix4f, f - f4 - f7, f1 - f5 - f8, f2 - f6 - f9).texture(0.0F, 0.0F);
+      SystemShader.writeParams(bufferbuilder, 2, params);
       bufferbuilder.vertex(matrix4f, f + f4 - f7, f1 + f5 - f8, f2 + f6 - f9).texture(1.0F, 0.0F);
+      SystemShader.writeParams(bufferbuilder, 2, params);
       bufferbuilder.vertex(matrix4f, f + f4 + f7, f1 + f5 + f8, f2 + f6 + f9).texture(1.0F, 1.0F);
+      SystemShader.writeParams(bufferbuilder, 2, params);
       bufferbuilder.vertex(matrix4f, f - f4 + f7, f1 - f5 + f8, f2 - f6 + f9).texture(0.0F, 1.0F);
-      SystemDraw.drawColored(bufferbuilder, true);
-   }
-
-   private ShaderProgram getShaderProgramByInt(int count) {
-      int i = ResourceManagerHooks.getInt();
-      if (i != this.value238) {
-         this.shaderProgram = null;
-         this.value237 = -1;
-         this.value238 = i;
-      }
-
-      if (this.shaderProgram != null && this.value237 == count) {
-         return this.shaderProgram;
-      } else {
-         ShaderProgram shaderprogram;
-         try {
-            shaderprogram = this.client().getShaderLoader().getOrCreateProgram(shaderProgramKeyArray[count]);
-         } catch (Throwable throwable) {
-            return null;
-         }
-
-         if (shaderprogram == null) {
-            return null;
-         } else {
-            this.shaderProgram = shaderprogram;
-            this.value237 = count;
-            this.glUniform = shaderprogram.getUniform("uTime");
-            this.glUniform2 = shaderprogram.getUniform("uProgress");
-            this.glUniform3 = shaderprogram.getUniform("uSeed");
-            this.glUniform4 = shaderprogram.getUniform("uTemperature");
-            this.glUniform5 = shaderprogram.getUniform("uBrightness");
-            this.glUniform6 = shaderprogram.getUniform("uTint");
-            return shaderprogram;
-         }
+      SystemShader.writeParams(bufferbuilder, 2, params);
+      BuiltBuffer builtbuffer = bufferbuilder.end();
+      if (builtbuffer != null) {
+         layer.draw(builtbuffer);
       }
    }
+
 
    private static boolean isLongAttackEffectEntry(long time, AttackEffectEntry attackEffectEntry) {
       return attackEffectEntry.isLong(time);
@@ -240,15 +181,6 @@ public class AttackEffects extends Module {
       return !this.colorTemy.isFlag3();
    }
 
-   private static ShaderProgramKey[] getShaderProgramKeyArray() {
-      ShaderProgramKey[] ashaderprogramkey = new ShaderProgramKey[stringArray.length];
-
-      for (int i = 0; i < ashaderprogramkey.length; i++) {
-         ashaderprogramkey[i] = new ShaderProgramKey(Identifier.ofVanilla("core/" + stringArray[i]), VertexFormats.POSITION_TEXTURE, Defines.EMPTY);
-      }
-
-      return ashaderprogramkey;
-   }
 
    @Override
    public void onPlayerEntityWorldHandEntityEntityHitResult(PlayerEntity playerEntity, World world2, Hand hand, Entity entity2, EntityHitResult entityHitResult) {
