@@ -232,3 +232,41 @@ BufferBuilder.beginElement→MemoryUtil; константа на кваде ⇒ 
   RenderSetup.texture(supplier); OverlayFramebuffers.getFramebuffer2/3 связаны (StreamBypass).
 - PixelReader.onSimpleFramebuffer — уже деградирован (GpuDevice недоступен), не трогать.
 - Ещё не читаны: box_glow_*.fsh, player_outline_*.fsh uniforms — тот же паттерн (ping-pong + композит).
+
+## 10. День 4, финал: BlurEffect + BoxGlowEffect перенесены; PlayerOutline = отдельный пакет
+
+### Сделано (90ed7fd, 02f88ce)
+- **BlurEffect**: полный FB-конвейер (main→fb1 copy → H-блюр → V-блюр → композит в main) на
+  fbPass/fullscreenQuad; BoxRect/BoxRadius арифметика 1:1 (getBoxParams), Radius=0 = copy-ветка fsh.
+- **BoxGlowEffect**: SystemDraw получил глобальный **redirect через OutputTarget** (setRedirectTarget,
+  IdentityHashMap-кэш слоёв) — семантика beginWrite для наших drawColored-геометрий; очистка глоу-FB —
+  zero-write проходом fb_clear.fsh (encoder-less замена setClearColor+clear); пинг-понг box_glow_blur +
+  box_glow_blit. BoxEspRenderer не тронут (редирект глобальный).
+- box_glow_blur/blit + fb_clear + blur/blur_composite мигрированы в systemdlc (GLSL330, P-атрибуты).
+
+### PlayerOutline×2 — что выяснено (НЕ перенесено, отдельный пакет)
+- **Post-цепочка** (PlayerOutlineMaskEffect.onMinecraftClient…): mask→blur H (fb3)→V (fb4)→blit в main;
+  blur: MaskSampler+MaskSize/Direction/Radius (2 P-атрибута, как box_glow_blur);
+  blit: BlurSampler+MaskSampler + 17 float uniform'ов: OutlineColor(4), OutlineColorTop(4), FillColor(4),
+  Intensity, FillAlpha, Time, FlameStrength, GradientSpeed → P0..P4 (5 атрибутов, влезает в sprite.vsh).
+  Механически переносится fbPass'ом за один заход.
+- **Захват маски сломан фундаментально**: метод 1.21.4 `WorldRenderer.renderEntity` (method_22977) в y11
+  УДАЛЁН (сущности — через command queue, method_72916; см. dead_hooks_1.21.11.md §39). Схема оригинала:
+  REPLACE WorldRenderer.getFramebuffer (method_22990) на FramebufferSwap-FB + per-entity тумблер
+  (framebuffer2/3 = mask/маска2) + Unsafe-переключения двух boolean-полей EntityRenderManager
+  (ReflectionCache-оффсеты: boolean#0/#1 — в y11 семантика полей ДРУГАЯ, включать нельзя!).
+- Варианты y11-захвата (на выбор в след. сессии):
+  (a) ванильный outline-путь (team color / OutlineVertexConsumerProvider-наследник в render-state эру);
+  (b) повторный рендер модели игрока flat-цветом в mask-FB из EntityRenderState (свои матрицы);
+  (c) mixin в command-queue submit (method_72916) с подменой output target у конкретных сущностей.
+- copyDepthFrom(Framebuffer) ЖИВ в y11 ✓ (маска с depth-тестом возможна).
+- GameRendererHooks: PlayerOutlineEffect.onMinecraftClientFloat/onHandGlowMinecraftClient/isFramebuffer —
+  вызвать после решения о захвате; сейчас компилируются, но цепочка не активируется (маска не пишется).
+
+### Хвост (обновлённый)
+1. PlayerOutline capture+post (этот пакет) — 2 Java-файла + 2 fsh + WorldRenderHooks/FramebufferSwap/
+   GameRendererHooks согласование.
+2. Offline ECJ compile (genstubs.py) — теперь ЕЩЁ ВАЖНЕЕ: проверить VertexFormatElement.register
+   (2-й аргумент), Usage.GENERIC, RenderSetup.texture(Supplier), OutputTarget ctor, draw(II)-замены.
+3. CI build.yml: лежит untracked (App-токен без workflows permission) — добавить вручную из d7403ba.
+4. Tier-1 (DynamicUniformStorage/GlBackend accessor) —MotionBlur/OverlayFramebuffers полноценность.
