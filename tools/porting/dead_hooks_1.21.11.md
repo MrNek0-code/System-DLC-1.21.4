@@ -42,3 +42,25 @@
   desc 1.21.4: `(FFF)V`
 - `method_3251` (повторный хук, см. выше)
 - `method_62207` (повторный хук, см. выше)
+
+## День 6 (финал): статус после hookcheck-волны
+
+Живых хуков: 111/142 (DESC-MISMATCH=0). Итоговый список трупов (bind невозможен, ошибки нет):
+
+| Хук | Метод | Фича | Причина/замена |
+|---|---|---|---|
+| EntityDispatcherHooks:63 | method_3954 (EntityRenderDispatcher.render, 9 парам.) | per-entity редирект (chams-сбор) | рендер сущностей = command queue (72976 state-based); сущности в хуке больше нет |
+| FramebufferBindHook:16 | method_1235 (Framebuffer.beginWrite) | редирект привязки FB | beginWrite удалён; семантика = SystemDraw redirect + OutputTarget |
+| ParticleHooks:60 | method_3054 (addBlockBreakParticles) | NoRender.check21 | crack-частицы переехали; в y11 ParticleManager нет метода |
+| WorldRenderHooks:237 | method_62207 HEAD | инициализация масок ESP | заменён glow-захватом (PlayerOutlineMaskEffect.startCapture) |
+| WorldRenderHooks:278 | method_62207 TAIL | восстановление боoleans | заменён endCapture |
+| WorldRenderHooks:291 | method_22977 (renderEntity TAIL) | per-entity рендер в маску | заменён glow-захватом |
+| WorldRenderHooks:516 | method_1249 (GlUniform.set FFF) | ChunkAnimator сдвиг чанков | GlUniform-сеттеры удалены; нужен GpuBufferSlice-перенос |
+
+MOVED=12 из hookcheck = ложные срабатывания (subset-гэп; runtime сам объявляет override):
+ChatScreen×3 (InputHooks) + ×2 (TextFieldHooks), ClientPlayerEntity×5 (TargetAnimation),
+ClientPlayNetworkHandler (11120), ReloadableResourceManagerImpl×2 (14486/14488),
+TextFieldWidget (48579). Биндинг идёт по runtime-классу — оставлены на родных целях.
+
+UNVERIFIABLE=8: netty (10770/10743), sodium-опциональные (ShaderSourceProvider),
+рендер-стейты 4054/3908/4213/4217 (нет в обоих subset'ах).
