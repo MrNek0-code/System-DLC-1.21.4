@@ -178,7 +178,7 @@ public class Trajectories extends Module {
       if (!this.notInGame()) {
          PlayerEntity playerentity = this.player();
          if (playerentity != null) {
-            float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
+            float f = worldRenderContext.getRenderTickCounter().getTickProgress(true);
             if (playerentity.age != this.value235) {
                this.value235 = playerentity.age;
                this.list2.clear();

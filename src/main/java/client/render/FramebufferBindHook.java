@@ -6,6 +6,11 @@ import client.enums.InjectPoint;
 import client.util.FramebufferRedirect;
 import net.minecraft.client.gl.Framebuffer;
 
+/**
+ * 1.21.11: the injection target (Framebuffer#beginWrite / method_1235) no longer exists —
+ * framebuffer binding is owned by the RenderPass model now, so this hook is never installed
+ * (ClassRedefiner skips missing targets). Kept for structure; always passthrough.
+ */
 @HookClass(Framebuffer.class)
 public class FramebufferBindHook {
    @Hook(
@@ -14,28 +19,6 @@ public class FramebufferBindHook {
       getInjectPoint = InjectPoint.CANCELLABLE
    )
    public static boolean isFramebufferBoolean(Framebuffer framebuffer2, boolean flag) {
-      if (FramebufferSwap.isFlag()) {
-         Framebuffer framebuffer1 = FramebufferSwap.getFramebuffer();
-         if (framebuffer1 == null) {
-            framebuffer1 = PlayerOutlineMaskEffect.getSimpleFramebufferAsFramebuffer();
-         }
-
-         if (framebuffer1 != null && framebuffer2 != framebuffer1) {
-            framebuffer1.beginWrite(flag);
-            return false;
-         } else {
-            return true;
-         }
-      } else if (FramebufferRedirect.isFlag()) {
-         Framebuffer framebuffer = PlayerOutlineEffect.getSimpleFramebufferAsFramebuffer();
-         if (framebuffer != null && framebuffer2 != framebuffer) {
-            framebuffer.beginWrite(flag);
-            return false;
-         } else {
-            return true;
-         }
-      } else {
-         return true;
-      }
+      return true;
    }
 }

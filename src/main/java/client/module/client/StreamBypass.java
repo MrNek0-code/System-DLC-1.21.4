@@ -212,7 +212,7 @@ public class StreamBypass extends Module {
          double d0 = this.client().getWindow().getScaleFactor();
          int i = (int)(this.client().mouse.getX() / d0);
          int j = (int)(this.client().mouse.getY() / d0);
-         float f = renderTickCounter.getTickDelta(false);
+         float f = renderTickCounter.getTickProgress(false);
          if (this.currentScreen() instanceof ClickGuiScreen clickguiscreen) {
             if (this.gui.isFlag3()) {
                clickguiscreen.render(drawContext, i, j, f);

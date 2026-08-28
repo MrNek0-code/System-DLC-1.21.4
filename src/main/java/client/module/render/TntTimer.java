@@ -72,7 +72,7 @@ public class TntTimer extends Module {
                         int j = tntentity.getFuse();
                         double d0 = Math.max(0.0, j / 20.0);
                         String s = getStringByDouble(d0);
-                        Vec3d vec3d1 = tntentity.getLerpedPos(worldRenderContext.getRenderTickCounter().getTickDelta(true)).subtract(vec3d);
+                        Vec3d vec3d1 = tntentity.getLerpedPos(worldRenderContext.getRenderTickCounter().getTickProgress(true)).subtract(vec3d);
                         double d1 = tntentity.getPos().distanceTo(vec3d);
                         this.set.add(tntentity.getId());
                         int k = tntentity.getId();

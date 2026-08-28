@@ -203,7 +203,7 @@ public class CooldownsHud extends HudPanel {
          ClientPlayerEntity clientplayerentity = Feature.mc.player;
          ItemCooldownManager itemcooldownmanager = clientplayerentity.getItemCooldownManager();
          PlayerInventory playerinventory = clientplayerentity.getInventory();
-         float f = Feature.mc.getRenderTickCounter() != null ? Feature.mc.getRenderTickCounter().getTickDelta(false) : 0.0F;
+         float f = Feature.mc.getRenderTickCounter() != null ? Feature.mc.getRenderTickCounter().getTickProgress(false) : 0.0F;
          Map map = this.map6;
          Set set = this.set2;
          Map map1 = this.map7;
@@ -212,7 +212,7 @@ public class CooldownsHud extends HudPanel {
          map1.clear();
          DefaultedList defaultedlist = playerinventory.main;
          onSetItemCooldownManagerFloatMapList(set, itemcooldownmanager, f, map, defaultedlist);
-         DefaultedList defaultedlist1 = playerinventory.offHand;
+         java.util.List defaultedlist1 = java.util.List.of(playerinventory.offHand);
          onSetItemCooldownManagerFloatMapList(set, itemcooldownmanager, f, map, defaultedlist1);
 
          for (CooldownEntry cooldownentry : (Iterable<CooldownEntry>)(map.values())) {

@@ -142,7 +142,7 @@ public class BoxEspRenderer implements EspRenderer {
       if (!list.isEmpty()) {
          MatrixStack matrixstack = worldRenderContext.getMatrixStack();
          Vec3d vec3d = worldRenderContext.getCamera().getPos();
-         float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
+         float f = worldRenderContext.getRenderTickCounter().getTickProgress(true);
          Matrix4f matrix4f = matrixstack.peek().getPositionMatrix();
          float f1 = value15 * 0.005F;
          float f2 = f1 * 2.2F;

@@ -91,7 +91,7 @@ public class InvMove extends Module {
             this.value235--;
          } else if (!this.queue.isEmpty()) {
             ClickSlotC2SPacket clickslotc2spacket = this.queue.poll();
-            if (clickslotc2spacket != null && clickslotc2spacket.getSyncId() == this.getInt()) {
+            if (clickslotc2spacket != null && clickslotc2spacket.syncId() == this.getInt()) {
                onPacket(clickslotc2spacket);
             }
 
@@ -111,7 +111,7 @@ public class InvMove extends Module {
          if (this.value237 > 0) {
             this.value237--;
             if (this.value237 == 0 && this.clickSlotC2SPacket != null) {
-               if (this.clickSlotC2SPacket.getSyncId() == this.getInt()) {
+               if (this.clickSlotC2SPacket.syncId() == this.getInt()) {
                   onPacket(this.clickSlotC2SPacket);
                }
 
@@ -251,8 +251,8 @@ public class InvMove extends Module {
    }
 
    private void onPacketEventClickSlotC2SPacket(PacketEvent packetEvent, ClickSlotC2SPacket clickSlotC2SPacket2) {
-      SlotActionType slotactiontype = clickSlotC2SPacket2.getActionType();
-      if (slotactiontype == SlotActionType.PICKUP && !this.flag && this.isInt(clickSlotC2SPacket2.getSlot())) {
+      SlotActionType slotactiontype = clickSlotC2SPacket2.actionType();
+      if (slotactiontype == SlotActionType.PICKUP && !this.flag && this.isInt(clickSlotC2SPacket2.slot())) {
          packetEvent.setFlag(true);
          this.clickSlotC2SPacket = clickSlotC2SPacket2;
          this.value237 = 2;
@@ -323,7 +323,7 @@ public class InvMove extends Module {
    }
 
    private void setClickSlotC2SPacket(ClickSlotC2SPacket clickSlotC2SPacket) {
-      if (clickSlotC2SPacket.getActionType() == SlotActionType.PICKUP) {
+      if (clickSlotC2SPacket.actionType() == SlotActionType.PICKUP) {
          this.flag = !this.flag;
       }
    }
@@ -351,13 +351,13 @@ public class InvMove extends Module {
 
       while (!this.queue.isEmpty()) {
          ClickSlotC2SPacket clickslotc2spacket = this.queue.poll();
-         if (clickslotc2spacket != null && clickslotc2spacket.getSyncId() == i) {
+         if (clickslotc2spacket != null && clickslotc2spacket.syncId() == i) {
             onPacket(clickslotc2spacket);
          }
       }
 
       if (this.clickSlotC2SPacket != null) {
-         if (this.clickSlotC2SPacket.getSyncId() == i) {
+         if (this.clickSlotC2SPacket.syncId() == i) {
             onPacket(this.clickSlotC2SPacket);
          }
 

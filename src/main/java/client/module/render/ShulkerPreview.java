@@ -103,11 +103,11 @@ public class ShulkerPreview extends Module {
    private List getListByNbtCompound(NbtCompound nbtCompound) {
       NbtList nbtlist = null;
       if (nbtCompound.contains("Items")) {
-         nbtlist = nbtCompound.getList("Items", 10);
+         nbtlist = nbtCompound.getListOrEmpty("Items");
       } else if (nbtCompound.contains("BlockEntityTag")) {
-         NbtCompound nbtcompound = nbtCompound.getCompound("BlockEntityTag");
+         NbtCompound nbtcompound = nbtCompound.getCompoundOrEmpty("BlockEntityTag");
          if (nbtcompound.contains("Items")) {
-            nbtlist = nbtcompound.getList("Items", 10);
+            nbtlist = nbtcompound.getListOrEmpty("Items");
          }
       }
 
@@ -116,8 +116,8 @@ public class ShulkerPreview extends Module {
 
          for (int i = 0; i < nbtlist.size(); i++) {
             try {
-               NbtCompound nbtcompound1 = nbtlist.getCompound(i);
-               int j = nbtcompound1.getByte("Slot") & 255;
+               NbtCompound nbtcompound1 = nbtlist.getCompoundOrEmpty(i);
+               int j = nbtcompound1.getByte("Slot", (byte)0) & 255;
                if (j < 27) {
                   ItemStack itemstack = ItemStack.fromNbt(this.world().getRegistryManager(), nbtcompound1).orElse(ItemStack.EMPTY);
                   if (!itemstack.isEmpty()) {

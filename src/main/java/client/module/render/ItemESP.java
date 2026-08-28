@@ -169,7 +169,7 @@ public class ItemESP extends Module {
          Camera camera = worldRenderContext.getCamera();
          Vec3d vec3d = camera.getPos();
          Vec3d vec3d1 = this.player().getPos();
-         float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
+         float f = worldRenderContext.getRenderTickCounter().getTickProgress(true);
          float f1 = (float)((Integer)this.client().options.getFov().getValue()).intValue();
          boolean flag = this.onlyCennyeItems.isFlag3();
          float f2 = this.size.getValueAsFloat();

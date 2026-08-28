@@ -55,7 +55,7 @@ public class ShowInvisible extends Module {
       if (playerentity != null) {
          List<? extends PlayerEntity> list = this.world().getPlayers();
          MatrixStack matrixstack = worldRenderContext.getMatrixStack();
-         float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
+         float f = worldRenderContext.getRenderTickCounter().getTickProgress(true);
          Vec3d vec3d = worldRenderContext.getCamera().getPos();
          double d0 = vec3d.x;
          double d1 = vec3d.y;

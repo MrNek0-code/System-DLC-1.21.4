@@ -116,7 +116,7 @@ public class FreeCam extends Module {
    @Override
    public void render5(WorldRenderContext worldRenderContext) {
       if (this.flag && this.clientPlayerEntity != null && !this.notInGame()) {
-         float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
+         float f = worldRenderContext.getRenderTickCounter().getTickProgress(true);
          Vec3d vec3dx = worldRenderContext.getCamera().getPos();
          double d0 = MathHelper.lerp(f, this.clientPlayerEntity.lastX, this.clientPlayerEntity.getX());
          double d1 = MathHelper.lerp(f, this.clientPlayerEntity.lastY, this.clientPlayerEntity.getY());

@@ -50,10 +50,10 @@ public class CompassCooldown extends Module {
       } else {
          NbtCompound nbtcompound = nbtcomponent.copyNbt();
          if (nbtcompound != null && nbtcompound.contains("kringeItems") && nbtcompound.contains("region-radar")) {
-            NbtCompound nbtcompound1 = nbtcompound.getCompound("kringeItems");
-            if (nbtcompound1 != null && "RegionRadar".equals(nbtcompound1.getString("type"))) {
-               NbtCompound nbtcompound2 = nbtcompound.getCompound("region-radar");
-               return nbtcompound2 != null && nbtcompound2.contains("delay") ? nbtcompound2.getLong("delay") : -1L;
+            NbtCompound nbtcompound1 = nbtcompound.getCompoundOrEmpty("kringeItems");
+            if (nbtcompound1 != null && "RegionRadar".equals(nbtcompound1.getString("type", ""))) {
+               NbtCompound nbtcompound2 = nbtcompound.getCompoundOrEmpty("region-radar");
+               return nbtcompound2 != null && nbtcompound2.contains("delay") ? nbtcompound2.getLong("delay", -1L) : -1L;
             } else {
                return -1L;
             }

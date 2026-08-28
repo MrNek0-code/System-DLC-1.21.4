@@ -222,7 +222,7 @@ public class ItemRadius extends Module {
       if (!this.notInGame()) {
          PlayerEntity playerentity = this.player();
          if (playerentity != null) {
-            float f = worldRenderContext.getRenderTickCounter().getTickDelta(false);
+            float f = worldRenderContext.getRenderTickCounter().getTickProgress(false);
             MatrixStack matrixstack = worldRenderContext.getMatrixStack();
             Vec3d vec3d = worldRenderContext.getCamera().getPos();
             int i = this.getIntByPlayerEntity(playerentity);

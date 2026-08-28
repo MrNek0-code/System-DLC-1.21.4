@@ -209,7 +209,7 @@ public class NameTags extends Module {
    private void render8(WorldRenderContext worldRenderContext) {
       Camera camera = worldRenderContext.getCamera();
       Vec3d vec3d = camera.getPos();
-      float f = worldRenderContext.getRenderTickCounter().getTickDelta(true);
+      float f = worldRenderContext.getRenderTickCounter().getTickProgress(true);
       PlayerEntity playerentity = this.player();
       Vec3d vec3d1 = playerentity.getPos();
       float f1 = (float)((Integer)this.client().options.getFov().getValue()).intValue();
