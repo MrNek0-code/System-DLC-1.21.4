@@ -4,8 +4,6 @@ import client.data.PointD;
 import client.module.Category;
 import client.module.Module;
 import client.render.DepthState;
-import client.render.ShaderCache;
-import client.render.ShaderUniforms;
 import client.render.WorldRenderContext;
 import client.setting.BooleanSetting;
 import client.setting.ColorSetting;
@@ -14,16 +12,12 @@ import client.setting.MultilistSetting;
 import client.setting.Setting;
 import client.util.TrajectoryPath;
 import client.render.SystemDraw;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.client.gl.Defines;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
@@ -72,9 +66,6 @@ public class Trajectories extends Module {
    private ColorSetting popadanieZelem;
    private ColorSetting krugSnaryada;
    private ColorSetting popadanieSnaryadom;
-   private static final ShaderProgramKey shaderProgramKey = ShaderCache.getShaderProgramKeyByStringVertexFormatDefines(
-      "circle", VertexFormats.POSITION_TEXTURE, Defines.EMPTY
-   );
    private static final float[] floatArray = new float[]{0.0F};
    private static final float[] floatArray2 = new float[]{0.0F, -10.0F, 10.0F};
    private static final float[] floatArray3 = new float[49];
@@ -291,27 +282,12 @@ public class Trajectories extends Module {
    private static void onFloatMatrix4fVec3dFloatFloatFloatVec3dFloatVec3d(
       float value, Matrix4f matrix4f, Vec3d vec3d, float value2, float value3, float value4, Vec3d vec3d2, float value5, Vec3d vec3d3
    ) {
-      ShaderProgram shaderprogram = RenderSystem.setShader(shaderProgramKey);
-      if (shaderprogram != null) {
-         String s = "FillColor";
-         ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(value2, value4, shaderprogram, s, value3, value5);
-         float f25 = Math.min(1.0F, value2 * 2.0F);
-         String s1 = "EdgeColor";
-         ShaderUniforms.onFloatFloatShaderProgramStringFloatFloat(f25, value4, shaderprogram, s1, value3, value5);
-         float f31 = (float)vec3d.x;
-         float f32 = (float)vec3d.y;
-         float f28 = (float)vec3d.z;
-         float f27 = f32;
-         float f26 = f31;
-         String s2 = "ViewDir";
-         ShaderUniforms.onShaderProgramFloatStringFloatFloat(shaderprogram, f27, s2, f28, f26);
-         float f29 = 0.0F;
-         String s3 = "IsDome";
-         ShaderUniforms.onFloatShaderProgramString(f29, shaderprogram, s3);
-         float f30 = 1.0F;
-         String s4 = "GlobalAlpha";
-         ShaderUniforms.onFloatShaderProgramString(f30, shaderprogram, s4);
-         float f = (float)vec3d.x;
+// 1.21.11 port: circle.fsh (SDF disc with fill+edge bands) replaced by direct geometry.
+// Params RGBA: value2=A, value3=B, value4=G, value5=R (GlUniform.set arg order).
+{
+int fillColor = ((int)(Math.clamp(value2, 0.0F, 1.0F) * 255.0F) << 24) | ((int)(Math.clamp(value5, 0.0F, 1.0F) * 255.0F) << 16) | ((int)(Math.clamp(value4, 0.0F, 1.0F) * 255.0F) << 8) | (int)(Math.clamp(value3, 0.0F, 1.0F) * 255.0F);
+int edgeColor = ((int)(Math.min(1.0F, value2 * 2.0F) * 255.0F) << 24) | (fillColor & 0xFFFFFF);
+float f = (float)vec3d.x;
          float f1 = (float)vec3d.y;
          float f2 = (float)vec3d.z;
          float f3 = (float)Math.sqrt(f * f + f1 * f1 + f2 * f2);
@@ -349,25 +325,39 @@ public class Trajectories extends Module {
          float f12 = (float)(vec3d3.x - vec3d2.x) + f * f11;
          float f13 = (float)(vec3d3.y - vec3d2.y) + f1 * f11;
          float f14 = (float)(vec3d3.z - vec3d2.z) + f2 * f11;
-         BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.TRIANGLES, VertexFormats.POSITION_TEXTURE);
-
-         for (int i = 0; i < 48; i++) {
-            float f15 = floatArray3[i];
-            float f16 = floatArray4[i];
-            float f17 = floatArray3[i + 1];
-            float f18 = floatArray4[i + 1];
-            float f19 = f12 + (f4 * f15 + f8 * f16) * value;
-            float f20 = f13 + (f5 * f15 + f9 * f16) * value;
-            float f21 = f14 + (f6 * f15 + f10 * f16) * value;
-            float f22 = f12 + (f4 * f17 + f8 * f18) * value;
-            float f23 = f13 + (f5 * f17 + f9 * f18) * value;
-            float f24 = f14 + (f6 * f17 + f10 * f18) * value;
-            bufferbuilder.vertex(matrix4f, f12, f13, f14).texture(0.0F, 0.0F);
-            bufferbuilder.vertex(matrix4f, f19, f20, f21).texture(f15, f16);
-            bufferbuilder.vertex(matrix4f, f22, f23, f24).texture(f17, f18);
-         }
-
-         SystemDraw.drawColored(bufferbuilder, true);
+BufferBuilder bufferbuilder = Tessellator.getInstance().begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+for (int i = 0; i < 48; i++) {
+float f15 = floatArray3[i];
+float f16 = floatArray4[i];
+float f17 = floatArray3[i + 1];
+float f18 = floatArray4[i + 1];
+float f19 = f12 + (f4 * f15 + f8 * f16) * value;
+float f20 = f13 + (f5 * f15 + f9 * f16) * value;
+float f21 = f14 + (f6 * f15 + f10 * f16) * value;
+float f22 = f12 + (f4 * f17 + f8 * f18) * value;
+float f23 = f13 + (f5 * f17 + f9 * f18) * value;
+float f24 = f14 + (f6 * f17 + f10 * f18) * value;
+float f25 = f15 * 0.92F;
+float f26 = f16 * 0.92F;
+float f27 = f17 * 0.92F;
+float f28 = f18 * 0.92F;
+float f29 = f12 + (f4 * f25 + f8 * f26) * value;
+float f30 = f13 + (f5 * f25 + f9 * f26) * value;
+float f31 = f14 + (f6 * f25 + f10 * f26) * value;
+float f32 = f12 + (f4 * f27 + f8 * f28) * value;
+float f33 = f13 + (f5 * f27 + f9 * f28) * value;
+float f34 = f14 + (f6 * f27 + f10 * f28) * value;
+bufferbuilder.vertex(matrix4f, f12, f13, f14).color(fillColor);
+bufferbuilder.vertex(matrix4f, f29, f30, f31).color(fillColor);
+bufferbuilder.vertex(matrix4f, f32, f33, f34).color(fillColor);
+bufferbuilder.vertex(matrix4f, f29, f30, f31).color(fillColor);
+bufferbuilder.vertex(matrix4f, f19, f20, f21).color(edgeColor);
+bufferbuilder.vertex(matrix4f, f22, f23, f24).color(edgeColor);
+bufferbuilder.vertex(matrix4f, f29, f30, f31).color(fillColor);
+bufferbuilder.vertex(matrix4f, f22, f23, f24).color(edgeColor);
+bufferbuilder.vertex(matrix4f, f32, f33, f34).color(fillColor);
+}
+SystemDraw.drawColored(bufferbuilder, true);
       }
    }
 
