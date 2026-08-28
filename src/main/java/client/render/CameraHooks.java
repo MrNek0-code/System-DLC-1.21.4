@@ -90,10 +90,10 @@ public class CameraHooks {
 
    @Hook(
       method = "method_19321",
-      desc = "(Lnet/minecraft/class_1922;Lnet/minecraft/class_1297;ZZF)V",
+      desc = "(Lnet/minecraft/class_1937;Lnet/minecraft/class_1297;ZZF)V",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static void onCameraBlockViewEntityBooleanBooleanFloat(Camera camera, BlockView blockView, Entity entity2, boolean flag, boolean flag2, float value) {
+   public static void onCameraBlockViewEntityBooleanBooleanFloat(Camera camera, net.minecraft.world.World world, Entity entity2, boolean flag, boolean flag2, float value) {
       FreeLook freelook = (FreeLook)unsafeAccess2.getModule2();
       if (freelook != null && freelook.check3()) {
          UnsafeAccess.unsafe.putBoolean(camera, time, true);

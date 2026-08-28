@@ -56,11 +56,16 @@ public class TargetAnimation {
    }
 
    @Hook(
+      target = net.minecraft.entity.Entity.class,
       method = "method_5773",
       desc = "()V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onClientPlayerEntity2(ClientPlayerEntity clientPlayerEntity) {
+   public static void onClientPlayerEntity2(net.minecraft.entity.Entity entity) {
+      if (!(entity instanceof ClientPlayerEntity clientPlayerEntity)) {
+         return;
+      }
+
       if (flag) {
          clientPlayerEntity.lastRenderYaw = value3;
          clientPlayerEntity.lastRenderPitch = value4;
@@ -70,12 +75,16 @@ public class TargetAnimation {
    }
 
    @Hook(
-      target = ClientPlayerEntity.class,
+      target = net.minecraft.entity.LivingEntity.class,
       method = "method_6007",
       desc = "()V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void setClientPlayerEntity(ClientPlayerEntity clientPlayerEntity) {
+   public static void setClientPlayerEntity(net.minecraft.entity.LivingEntity livingEntity) {
+      if (!(livingEntity instanceof ClientPlayerEntity clientPlayerEntity)) {
+         return;
+      }
+
       if (clientPlayerEntity == Feature.mc.player) {
          flag3 = false;
          if (!PanicModule.isFlag() && clientPlayerEntity.isUsingItem() && !clientPlayerEntity.hasVehicle()) {
@@ -111,7 +120,11 @@ public class TargetAnimation {
       desc = "()V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onClientPlayerEntity3(ClientPlayerEntity clientPlayerEntity) {
+   public static void onClientPlayerEntity3(net.minecraft.entity.Entity entity) {
+      if (!(entity instanceof ClientPlayerEntity clientPlayerEntity)) {
+         return;
+      }
+
       if (flag) {
          clientPlayerEntity.setYaw(value);
          clientPlayerEntity.setPitch(value2);
@@ -119,12 +132,16 @@ public class TargetAnimation {
    }
 
    @Hook(
-      target = ClientPlayerEntity.class,
+      target = net.minecraft.entity.LivingEntity.class,
       method = "method_6007",
       desc = "()V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void setClientPlayerEntity2(ClientPlayerEntity clientPlayerEntity) {
+   public static void setClientPlayerEntity2(net.minecraft.entity.LivingEntity livingEntity) {
+      if (!(livingEntity instanceof ClientPlayerEntity clientPlayerEntity)) {
+         return;
+      }
+
       if (clientPlayerEntity == Feature.mc.player) {
          flag2 = false;
       }
@@ -159,11 +176,16 @@ public class TargetAnimation {
    }
 
    @Hook(
+      target = net.minecraft.entity.Entity.class,
       method = "method_5773",
       desc = "()V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void setClientPlayerEntity3(ClientPlayerEntity clientPlayerEntity) {
+   public static void setClientPlayerEntity3(net.minecraft.entity.Entity entity) {
+      if (!(entity instanceof ClientPlayerEntity clientPlayerEntity)) {
+         return;
+      }
+
       animatedFloat = null;
       flag = false;
       if (!PanicModule.isFlag()) {
@@ -183,12 +205,16 @@ public class TargetAnimation {
    }
 
    @Hook(
-      target = ClientPlayerEntity.class,
+      target = net.minecraft.entity.LivingEntity.class,
       method = "method_6115",
       desc = "()Z",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isClientPlayerEntity(ClientPlayerEntity clientPlayerEntity) {
+   public static boolean isClientPlayerEntity(net.minecraft.entity.LivingEntity livingEntity) {
+      if (!(livingEntity instanceof ClientPlayerEntity clientPlayerEntity)) {
+         return true;
+      }
+
       return !flag2 || !flag3 || clientPlayerEntity != Feature.mc.player;
    }
 

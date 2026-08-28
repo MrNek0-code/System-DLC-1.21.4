@@ -70,25 +70,25 @@ public class ResourceManagerHooks {
    @Hook(
       method = "method_14486",
       desc = "(Lnet/minecraft/class_2960;)Ljava/util/Optional;",
+      target = net.minecraft.resource.ResourceFactory.class,
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static Optional getOptionalByReloadableResourceManagerImplIdentifier(ReloadableResourceManagerImpl reloadableResourceManagerImpl, Identifier identifier) {
+   public static Optional getOptionalByResourceFactoryIdentifier(net.minecraft.resource.ResourceFactory resourceFactory, Identifier identifier) {
       if (flag && !PanicModule.isFlag() && map.containsKey(identifier.getPath())) {
          return Optional.of(map.get(identifier.getPath()).getResource());
       } else {
-         LifecycledResourceManager lifecycledresourcemanager = (LifecycledResourceManager)ReflectionCache.getObjectByObjectLong(reloadableResourceManagerImpl, time);
-         return lifecycledresourcemanager.getResource(identifier);
+         return HandleInvoker.getObjectByObjectArray2(resourceFactory, identifier);
       }
    }
 
    @Hook(
       method = "method_14488",
       desc = "(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map;",
+      target = net.minecraft.resource.ResourceManager.class,
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static Map getMapByReloadableResourceManagerImplStringPredicate(ReloadableResourceManagerImpl reloadableResourceManagerImpl, String text, Predicate predicate) {
-      LifecycledResourceManager lifecycledresourcemanager = (LifecycledResourceManager)ReflectionCache.getObjectByObjectLong(reloadableResourceManagerImpl, time);
-      LinkedHashMap linkedhashmap = new LinkedHashMap(lifecycledresourcemanager.findResources(text, predicate));
+   public static Map getMapByResourceManagerStringPredicate(net.minecraft.resource.ResourceManager resourceManager, String text, Predicate predicate) {
+      LinkedHashMap linkedhashmap = new LinkedHashMap((Map)HandleInvoker.getObjectByObjectArray2(resourceManager, text, predicate));
       if (flag && !PanicModule.isFlag()) {
          for (Entry entry : map.entrySet()) {
             String s = (String)entry.getKey();

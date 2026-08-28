@@ -208,28 +208,8 @@ public class NameTagRenderer {
       }
    }
 
-   @Hook(
-      method = "method_22942",
-      desc = "(Lnet/minecraft/class_5481;FFIZLorg/joml/Matrix4f;Lnet/minecraft/class_4597;Lnet/minecraft/class_327$class_6415;II)I",
-      getInjectPoint = InjectPoint.REPLACE
-   )
-   public static int getIntByTextRendererOrderedTextFloatFloatIntBooleanMatrix4fVertexConsumerProviderTextLayerTypeIntInt(
-      TextRenderer textRenderer,
-      OrderedText orderedText,
-      float value,
-      float value2,
-      int count,
-      boolean flag,
-      Matrix4f matrix4f,
-      VertexConsumerProvider vertexConsumerProvider,
-      TextLayerType textLayerType,
-      int count2,
-      int count3
-   ) {
-      orderedText = getOrderedTextByOrderedText(orderedText);
-      HandleInvoker.update();
-      return textRenderer.draw(orderedText, value, value2, count, flag, matrix4f, vertexConsumerProvider, textLayerType, count2, count3);
-   }
+   // 1.21.11: TextRenderer.draw returns void now - the int-width hook variant was dropped;
+   // the void variant below carries the name-filter logic.
 
    @Hook(
       method = "method_22942",
@@ -321,10 +301,10 @@ public class NameTagRenderer {
 
    @Hook(
       method = "method_27521",
-      desc = "(Ljava/lang/String;FFIZLorg/joml/Matrix4f;Lnet/minecraft/class_4597;Lnet/minecraft/class_327$class_6415;II)I",
+      desc = "(Ljava/lang/String;FFIZLorg/joml/Matrix4f;Lnet/minecraft/class_4597;Lnet/minecraft/class_327$class_6415;II)V",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static int getIntByTextRendererStringFloatFloatIntBooleanMatrix4fVertexConsumerProviderTextLayerTypeIntInt(
+   public static void onTextRendererStringFloatFloatIntBooleanMatrix4fVertexConsumerProviderTextLayerTypeIntInt(
       TextRenderer textRenderer,
       String text2,
       float value,
@@ -337,8 +317,8 @@ public class NameTagRenderer {
       int count2,
       int count3
    ) {
-      text2 = getStringByString2(text2);
+      String s = getStringByString2(text2);
       HandleInvoker.update();
-      return textRenderer.draw(text2, value, value2, count, flag, matrix4f, vertexConsumerProvider, textLayerType, count2, count3);
+      textRenderer.draw(s, value, value2, count, flag, matrix4f, vertexConsumerProvider, textLayerType, count2, count3);
    }
 }

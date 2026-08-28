@@ -72,10 +72,10 @@ public class GameRendererHooks {
 
    @Hook(
       method = "method_3172",
-      desc = "(Lnet/minecraft/class_4184;FLorg/joml/Matrix4f;)V",
+      desc = "(FZLorg/joml/Matrix4f;)V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onGameRendererCameraFloatMatrix4f(GameRenderer gameRenderer, Camera camera, float value, Matrix4f matrix4f) {
+   public static void onGameRendererCameraFloatMatrix4f(GameRenderer gameRenderer, float value, boolean flag, Matrix4f matrix4f) {
       if (flag3) {
          flag3 = false;
          ViewModelController viewmodelcontroller = getViewModelController();
@@ -113,20 +113,20 @@ public class GameRendererHooks {
    @Hook(
       target = InGameOverlayRenderer.class,
       method = "method_23070",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;)V",
+      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;Lnet/minecraft/class_1058;)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isMatrixStackVertexConsumerProvider(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider) {
+   public static boolean isMatrixStackVertexConsumerProvider(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, net.minecraft.client.texture.Sprite sprite) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
       return norender == null || !norender.check11();
    }
 
    @Hook(
       method = "method_3172",
-      desc = "(Lnet/minecraft/class_4184;FLorg/joml/Matrix4f;)V",
+      desc = "(FZLorg/joml/Matrix4f;)V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void onGameRendererCameraFloatMatrix4f2(GameRenderer gameRenderer, Camera camera, float value, Matrix4f matrix4f) {
+   public static void onGameRendererCameraFloatMatrix4f2(GameRenderer gameRenderer, float value, boolean flag, Matrix4f matrix4f) {
       flag3 = false;
       flag4 = false;
       ViewModelController viewmodelcontroller = getViewModelController();

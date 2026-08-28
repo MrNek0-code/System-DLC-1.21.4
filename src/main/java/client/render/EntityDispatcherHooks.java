@@ -22,7 +22,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumerProvider.Immediate;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRenderers;
+import net.minecraft.client.render.entity.EntityRendererFactories;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory.Context;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -187,7 +187,7 @@ public class EntityDispatcherHooks {
    }
 
    @Hook(
-      target = EntityRenderers.class,
+      target = EntityRendererFactories.class,
       method = "method_32177",
       desc = "(Lnet/minecraft/class_5617$class_5618;)Ljava/util/Map;",
       getInjectPoint = InjectPoint.REPLACE

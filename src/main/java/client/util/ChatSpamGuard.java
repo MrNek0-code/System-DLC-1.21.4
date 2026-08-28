@@ -227,10 +227,10 @@ public class ChatSpamGuard {
 
    @Hook(
       method = "method_1805",
-      desc = "(Lnet/minecraft/class_332;IIIZ)V",
+      desc = "(Lnet/minecraft/class_338$class_12233;IIZ)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isChatHudDrawContextIntIntIntBoolean(ChatHud chatHud, DrawContext drawContext, int count, int count2, int count3, boolean flag) {
+   public static boolean isChatHudDrawContextIntIntIntBoolean(ChatHud chatHud, net.minecraft.client.gui.hud.ChatHud.Backend backend, int count, int count2, boolean flag) {
       return Feature.mc.textRenderer != null;
    }
 

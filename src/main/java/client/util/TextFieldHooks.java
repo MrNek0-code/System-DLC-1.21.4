@@ -9,6 +9,7 @@ import client.module.client.StreamBypass;
 import client.module.player.Protect;
 import java.util.function.BiFunction;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.OrderedText;
@@ -22,11 +23,16 @@ public class TextFieldHooks {
    private static final ThreadLocal<BiFunction<String, Integer, OrderedText>> threadLocal = new ThreadLocal<>();
 
    @Hook(
+      target = Screen.class,
       method = "method_25394",
       desc = "(Lnet/minecraft/class_332;IIF)V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onChatScreenDrawContextIntIntFloat(ChatScreen chatScreen, DrawContext drawContext, int count, int count2, float value) {
+   public static void onChatScreenDrawContextIntIntFloat(Screen screen, DrawContext drawContext, int count, int count2, float value) {
+      if (!(drawable instanceof ChatScreen chatScreen)) {
+         return;
+      }
+
       if (unsafeAccess2.getModule2() != null && !StreamBypass.check4()) {
          UiContext.getInstance().render(drawContext, 1.0F);
       }
@@ -39,11 +45,16 @@ public class TextFieldHooks {
    }
 
    @Hook(
+      target = Screen.class,
       method = "method_25394",
       desc = "(Lnet/minecraft/class_332;IIF)V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void onChatScreenDrawContextIntIntFloat2(ChatScreen chatScreen, DrawContext drawContext, int count, int count2, float value) {
+   public static void onChatScreenDrawContextIntIntFloat2(Screen screen, DrawContext drawContext, int count, int count2, float value) {
+      if (!(drawable instanceof ChatScreen chatScreen)) {
+         return;
+      }
+
       Protect protect = (Protect)unsafeAccess.getModule2();
       if (protect != null && protect.check3()) {
          TextFieldWidget textfieldwidget = (TextFieldWidget)ReflectionCache.getObjectByObjectLong(chatScreen, time);

@@ -34,7 +34,12 @@ import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderTickCounter;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import net.minecraft.client.render.SkyRendering;
+import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.state.WorldBorderRenderState;
+import net.minecraft.client.render.state.WorldRenderState;
+import net.minecraft.world.MoonPhase;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WeatherRendering;
 import net.minecraft.client.render.state.WeatherRenderState;
@@ -52,8 +57,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.World;
-import net.minecraft.world.border.WorldBorder;
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 @HookClass(WorldRenderer.class)
 public class WorldRenderHooks {
@@ -81,19 +86,20 @@ public class WorldRenderHooks {
    private static boolean flag5;
 
    @Hook(
-      method = "method_62207",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597$class_4598;Lnet/minecraft/class_4184;Lnet/minecraft/class_9779;Ljava/util/List;)V",
+      method = "method_72916",
+      "(Lnet/minecraft/class_4587;Lnet/minecraft/class_11658;Lnet/minecraft/class_11661;)V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onWorldRendererMatrixStackImmediateCameraRenderTickCounterList(
-      WorldRenderer worldRenderer, MatrixStack matrixStack, Immediate immediate, Camera camera, RenderTickCounter renderTickCounter, List list
+   public static void onWorldRendererMatrixStackWorldRenderStateOrderedRenderCommandQueueImpl(
+      WorldRenderer worldRenderer, MatrixStack matrixStack, WorldRenderState worldRenderState, OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl
    ) {
       ModuleDispatcher moduledispatcher = UnsafeAccess.getModuleDispatcher();
       if (moduledispatcher != null) {
          try {
+            Camera camera = client.module.Feature.mc.gameRenderer.getCamera();
             ClientWorld clientworld = (ClientWorld)ReflectionCache.getObjectByObjectLong(worldRenderer, time);
             WorldRenderContext worldrendercontext = worldRenderContext.getWorldRenderContextByMatrixStackCameraRenderTickCounterClientWorld(
-               matrixStack, camera, renderTickCounter, clientworld
+               matrixStack, camera, client.module.Feature.mc.getRenderTickCounter(), clientworld
             );
             moduledispatcher.render2(worldrendercontext);
          } catch (Throwable throwable) {
@@ -117,34 +123,33 @@ public class WorldRenderHooks {
    }
 
    @Hook(
-      method = "method_62214",
-      desc = "(Lnet/minecraft/class_9958;Lnet/minecraft/class_9779;Lnet/minecraft/class_4184;Lnet/minecraft/class_3695;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/class_9925;Lnet/minecraft/class_9925;Lnet/minecraft/class_9925;Lnet/minecraft/class_9925;ZLnet/minecraft/class_4604;Lnet/minecraft/class_9925;)V",
+      method = "method_22710",
+      desc = "(Lnet/minecraft/class_9922;Lnet/minecraft/class_9779;ZLnet/minecraft/class_4184;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onWorldRendererFogRenderTickCounterCameraProfilerMatrix4fMatrix4fHandleHandleHandleHandleBooleanFrustumHandle(
+   public static void onWorldRendererObjectAllocatorRenderTickCounterBooleanCameraMatrix4fMatrix4fMatrix4fGpuBufferSliceVector4fBoolean(
       WorldRenderer worldRenderer,
-      Fog fog,
+      ObjectAllocator objectAllocator,
       RenderTickCounter renderTickCounter,
+      boolean flag,
       Camera camera,
-      Profiler profiler2,
       Matrix4f matrix4f,
       Matrix4f matrix4f2,
-      Handle handle,
-      Handle handle2,
-      Handle handle3,
-      Handle handle4,
-      boolean flag,
-      Frustum frustum,
-      Handle handle5
+      Matrix4f matrix4f3,
+      GpuBufferSlice gpuBufferSlice,
+      Vector4f vector4f,
+      boolean flag2
    ) {
       ModuleDispatcher moduledispatcher = UnsafeAccess.getModuleDispatcher();
       if (moduledispatcher != null) {
          if (ResourceManagerHooks.isFlag3()) {
             try {
+               MatrixStack matrixstack = new MatrixStack();
+               matrixstack.multiply(camera.getRotation());
                ClientWorld clientworld = (ClientWorld)ReflectionCache.getObjectByObjectLong(worldRenderer, time);
                OverlayFramebuffers.update5();
                WorldRenderContext worldrendercontext = worldRenderContext.getWorldRenderContextByMatrixStackCameraRenderTickCounterClientWorld(
-                  matrixStack, camera, renderTickCounter, clientworld
+                  matrixstack, camera, renderTickCounter, clientworld
                );
                moduledispatcher.render(worldrendercontext);
                moduledispatcher.render4(worldrendercontext);
@@ -155,12 +160,12 @@ public class WorldRenderHooks {
    }
 
    @Hook(
-      method = "method_3251",
-      desc = "(Lnet/minecraft/class_1921;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+      method = "method_72157",
+      desc = "(Lorg/joml/Matrix4fc;DDD)Lnet/minecraft/class_11532;",
       getInjectPoint = InjectPoint.TAIL
    )
-   public static void onWorldRendererRenderLayerDoubleDoubleDoubleMatrix4fMatrix4f(
-      WorldRenderer worldRenderer, RenderLayer renderLayer, double value, double value2, double value3, Matrix4f matrix4f, Matrix4f matrix4f2
+   public static void onWorldRendererMatrix4fcDoubleDoubleDouble(
+      WorldRenderer worldRenderer, org.joml.Matrix4fc matrix4fc, double value, double value2, double value3
    ) {
       ChunkAnimator chunkanimator = (ChunkAnimator)unsafeAccess2.getModule2();
       if (chunkanimator != null) {
@@ -170,11 +175,11 @@ public class WorldRenderHooks {
 
    @Hook(
       method = "method_22710",
-      desc = "(Lnet/minecraft/class_9922;Lnet/minecraft/class_9779;ZLnet/minecraft/class_4184;Lnet/minecraft/class_757;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+      desc = "(Lnet/minecraft/class_9922;Lnet/minecraft/class_9779;ZLnet/minecraft/class_4184;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
       getInjectPoint = InjectPoint.TAIL
    )
    public static void onWorldRendererObjectAllocatorRenderTickCounterBooleanCameraGameRendererMatrix4fMatrix4f(
-      WorldRenderer worldRenderer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter, boolean flag, Camera camera, GameRenderer gameRenderer, Matrix4f matrix4f, Matrix4f matrix4f2
+      WorldRenderer worldRenderer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter, boolean flag, Camera camera, Matrix4f matrix4f, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean flag2
    ) {
       if (MotionBlur.check3()) {
          try {
@@ -341,44 +346,44 @@ public class WorldRenderHooks {
    @Hook(
       target = SkyRendering.class,
       method = "method_62306",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597$class_4598;FI)V",
+      desc = "(Lnet/minecraft/class_4587;FI)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isSkyRenderingMatrixStackImmediateFloatInt(SkyRendering skyRendering, MatrixStack matrixStack, Immediate immediate, float value, int count) {
+   public static boolean isSkyRenderingMatrixStackImmediateFloatInt(SkyRendering skyRendering, MatrixStack matrixStack, float value, int count) {
       return unsafeAccess4.getModule2() == null && !check();
    }
 
    @Hook(
       target = SkyRendering.class,
       method = "method_62305",
-      desc = "(Lnet/minecraft/class_4587;)V",
+      desc = "()V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isSkyRenderingMatrixStack(SkyRendering skyRendering, MatrixStack matrixStack) {
+   public static boolean isSkyRenderingMatrixStack(SkyRendering skyRendering) {
       return unsafeAccess4.getModule2() == null && !check();
    }
 
    @Hook(
       method = "method_62204",
-      desc = "(Lnet/minecraft/class_9909;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/class_4063;Lnet/minecraft/class_243;FIF)V",
+      desc = "(Lnet/minecraft/class_9909;Lnet/minecraft/class_4063;Lnet/minecraft/class_243;JFIF)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
    public static boolean isWorldRendererFrameGraphBuilderMatrix4fMatrix4fCloudRenderModeVec3dFloatIntFloat(
-      WorldRenderer worldRenderer, FrameGraphBuilder frameGraphBuilder, Matrix4f matrix4f, Matrix4f matrix4f2, CloudRenderMode cloudRenderMode, Vec3d vec3d, float value, int count, float value2
+      WorldRenderer worldRenderer, FrameGraphBuilder frameGraphBuilder, CloudRenderMode cloudRenderMode, Vec3d vec3d, long value3, float value, int count, float value2
    ) {
       return unsafeAccess4.getModule2() == null && !check();
    }
 
    @Hook(
       method = "method_62208",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597$class_4598;Lnet/minecraft/class_4597$class_4598;Lnet/minecraft/class_4184;F)V",
+      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_11658;Lnet/minecraft/class_11661;)V",
       getInjectPoint = InjectPoint.TAIL
    )
    public static void onWorldRendererMatrixStackImmediateImmediateCameraFloat(
-      WorldRenderer worldRenderer, MatrixStack matrixStack, Immediate immediate, Immediate immediate2, Camera camera, float value
+      WorldRenderer worldRenderer, MatrixStack matrixStack, WorldRenderState worldRenderState, OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl
    ) {
       try {
-         ChamsRenderHooks.render(matrixStack, camera, value);
+         ChamsRenderHooks.render(matrixStack, client.module.Feature.mc.gameRenderer.getCamera(), client.module.Feature.mc.gameRenderer.getCamera().getLastTickProgress());
       } catch (Throwable throwable) {
       } finally {
          DepthState.render(matrixStack);
@@ -388,11 +393,11 @@ public class WorldRenderHooks {
    @Hook(
       target = SkyRendering.class,
       method = "method_62307",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597$class_4598;FIFFLnet/minecraft/class_9958;)V",
+      desc = "(Lnet/minecraft/class_4587;FFFLnet/minecraft/class_12131;FF)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
    public static boolean isSkyRenderingMatrixStackImmediateFloatIntFloatFloatFog(
-      SkyRendering skyRendering, MatrixStack matrixStack, Immediate immediate, float value, int count, float value2, float value3, Fog fog
+      SkyRendering skyRendering, MatrixStack matrixStack, float value, float value2, float value3, MoonPhase moonPhase, float value4, float value5
    ) {
       return unsafeAccess4.getModule2() == null && !check();
    }
@@ -400,10 +405,10 @@ public class WorldRenderHooks {
    @Hook(
       target = SkyRendering.class,
       method = "method_62302",
-      desc = "(FFF)V",
+      desc = "(I)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isSkyRenderingFloatFloatFloat(SkyRendering skyRendering, float value, float value2, float value3) {
+   public static boolean isSkyRenderingFloatFloatFloat(SkyRendering skyRendering, int count) {
       SkyShader skyshader = (SkyShader)unsafeAccess4.getModule2();
       if (skyshader != null) {
          skyshader.update11();
@@ -541,11 +546,11 @@ public class WorldRenderHooks {
 
    @Hook(
       method = "method_22710",
-      desc = "(Lnet/minecraft/class_9922;Lnet/minecraft/class_9779;ZLnet/minecraft/class_4184;Lnet/minecraft/class_757;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+      desc = "(Lnet/minecraft/class_9922;Lnet/minecraft/class_9779;ZLnet/minecraft/class_4184;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
       getInjectPoint = InjectPoint.HEAD
    )
    public static void onWorldRendererObjectAllocatorRenderTickCounterBooleanCameraGameRendererMatrix4fMatrix4f2(
-      WorldRenderer worldRenderer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter, boolean flag, Camera camera, GameRenderer gameRenderer, Matrix4f matrix4f, Matrix4f matrix4f2
+      WorldRenderer worldRenderer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter, boolean flag, Camera camera, Matrix4f matrix4f, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean flag2
    ) {
       try {
          Saturation.setObjectAllocator(objectAllocator);
@@ -570,12 +575,12 @@ public class WorldRenderHooks {
    }
 
    @Hook(
-      method = "method_3251",
-      desc = "(Lnet/minecraft/class_1921;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+      method = "method_72157",
+      desc = "(Lorg/joml/Matrix4fc;DDD)Lnet/minecraft/class_11532;",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void onWorldRendererRenderLayerDoubleDoubleDoubleMatrix4fMatrix4f2(
-      WorldRenderer worldRenderer, RenderLayer renderLayer, double value, double value2, double value3, Matrix4f matrix4f, Matrix4f matrix4f2
+   public static void onWorldRendererMatrix4fcDoubleDoubleDouble2(
+      WorldRenderer worldRenderer, org.joml.Matrix4fc matrix4fc, double value, double value2, double value3
    ) {
       ChunkAnimator chunkanimator = (ChunkAnimator)unsafeAccess2.getModule2();
       if (chunkanimator != null) {
@@ -584,19 +589,20 @@ public class WorldRenderHooks {
    }
 
    @Hook(
-      method = "method_62207",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597$class_4598;Lnet/minecraft/class_4184;Lnet/minecraft/class_9779;Ljava/util/List;)V",
+      method = "method_72916",
+      "(Lnet/minecraft/class_4587;Lnet/minecraft/class_11658;Lnet/minecraft/class_11661;)V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void onWorldRendererMatrixStackImmediateCameraRenderTickCounterList4(
-      WorldRenderer worldRenderer, MatrixStack matrixStack, Immediate immediate, Camera camera, RenderTickCounter renderTickCounter, List list
+   public static void onWorldRendererMatrixStackWorldRenderStateOrderedRenderCommandQueueImpl2(
+      WorldRenderer worldRenderer, MatrixStack matrixStack, WorldRenderState worldRenderState, OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl
    ) {
       ModuleDispatcher moduledispatcher = UnsafeAccess.getModuleDispatcher();
       if (moduledispatcher != null) {
          try {
+            Camera camera = client.module.Feature.mc.gameRenderer.getCamera();
             ClientWorld clientworld = (ClientWorld)ReflectionCache.getObjectByObjectLong(worldRenderer, time);
             WorldRenderContext worldrendercontext = worldRenderContext.getWorldRenderContextByMatrixStackCameraRenderTickCounterClientWorld(
-               matrixStack, camera, renderTickCounter, clientworld
+               matrixStack, camera, client.module.Feature.mc.getRenderTickCounter(), clientworld
             );
             moduledispatcher.render6(worldrendercontext);
          } catch (Throwable throwable) {
@@ -605,25 +611,22 @@ public class WorldRenderHooks {
    }
 
    @Hook(
-      method = "method_62214",
-      desc = "(Lnet/minecraft/class_9958;Lnet/minecraft/class_9779;Lnet/minecraft/class_4184;Lnet/minecraft/class_3695;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/class_9925;Lnet/minecraft/class_9925;Lnet/minecraft/class_9925;Lnet/minecraft/class_9925;ZLnet/minecraft/class_4604;Lnet/minecraft/class_9925;)V",
+      method = "method_22710",
+      desc = "(Lnet/minecraft/class_9922;Lnet/minecraft/class_9779;ZLnet/minecraft/class_4184;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
       getInjectPoint = InjectPoint.HEAD
    )
-   public static void onWorldRendererFogRenderTickCounterCameraProfilerMatrix4fMatrix4fHandleHandleHandleHandleBooleanFrustumHandle2(
+   public static void onWorldRendererObjectAllocatorRenderTickCounterBooleanCameraMatrix4fMatrix4fMatrix4fGpuBufferSliceVector4fBoolean2(
       WorldRenderer worldRenderer,
-      Fog fog,
+      ObjectAllocator objectAllocator,
       RenderTickCounter renderTickCounter,
+      boolean flag,
       Camera camera,
-      Profiler profiler2,
       Matrix4f matrix4f,
       Matrix4f matrix4f2,
-      Handle handle,
-      Handle handle2,
-      Handle handle3,
-      Handle handle4,
-      boolean flag,
-      Frustum frustum,
-      Handle handle5
+      Matrix4f matrix4f3,
+      GpuBufferSlice gpuBufferSlice,
+      Vector4f vector4f,
+      boolean flag2
    ) {
       ModuleDispatcher moduledispatcher = UnsafeAccess.getModuleDispatcher();
       if (moduledispatcher != null) {
@@ -633,9 +636,11 @@ public class WorldRenderHooks {
          }
 
          try {
+            MatrixStack matrixstack = new MatrixStack();
+            matrixstack.multiply(camera.getRotation());
             ClientWorld clientworld = (ClientWorld)ReflectionCache.getObjectByObjectLong(worldRenderer, time);
             WorldRenderContext worldrendercontext = worldRenderContext.getWorldRenderContextByMatrixStackCameraRenderTickCounterClientWorld(
-               matrixStack, camera, renderTickCounter, clientworld
+               matrixstack, camera, renderTickCounter, clientworld
             );
             moduledispatcher.render5(worldrendercontext);
          } catch (Throwable throwable) {
@@ -664,10 +669,10 @@ public class WorldRenderHooks {
    @Hook(
       target = WorldBorderRendering.class,
       method = "method_62322",
-      desc = "(Lnet/minecraft/class_2784;Lnet/minecraft/class_243;DD)V",
+      desc = "(Lnet/minecraft/class_12078;Lnet/minecraft/class_243;DD)V",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
-   public static boolean isWorldBorderRenderingWorldBorderVec3dDoubleDouble(WorldBorderRendering worldBorderRendering, WorldBorder worldBorder, Vec3d vec3d, double value, double value2) {
+   public static boolean isWorldBorderRenderingWorldBorderVec3dDoubleDouble(WorldBorderRendering worldBorderRendering, WorldBorderRenderState worldBorderRenderState, Vec3d vec3d, double value, double value2) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
       return norender == null || !norender.check22();
    }

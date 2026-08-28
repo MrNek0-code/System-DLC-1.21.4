@@ -38,7 +38,7 @@ public class SoundManagerHooks {
 
    @Hook(
       method = "method_4873",
-      desc = "(Lnet/minecraft/class_1113;)V",
+      desc = "(Lnet/minecraft/class_1113;)Lnet/minecraft/class_1140$class_11518;",
       getInjectPoint = InjectPoint.CANCELLABLE
    )
    public static boolean isSoundManagerSoundInstance(SoundManager soundManager, SoundInstance soundInstance) {

@@ -10,7 +10,7 @@ import client.util.UnsafeAccess;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.Fog;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.render.FogShape;
 import net.minecraft.client.render.FogRenderer.FogType;
 import net.minecraft.client.world.ClientWorld;
@@ -90,49 +90,33 @@ public class FogHooks {
 
    @Hook(
       method = "method_3211",
-      desc = "(Lnet/minecraft/class_4184;Lnet/minecraft/class_758$class_4596;Lorg/joml/Vector4f;FZF)Lnet/minecraft/class_9958;",
+      desc = "(Lnet/minecraft/class_4184;ILnet/minecraft/class_9779;FLnet/minecraft/class_638;)Lorg/joml/Vector4f;",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static Fog getFogByCameraFogTypeVector4fFloatBooleanFloat(Camera camera, FogType fogType, Vector4f vector4f, float value, boolean flag, float value2) {
+   public static Vector4f getFogByCameraIntRenderTickCounterFloatClientWorld(
+      Camera camera, int fogTypeIndex, RenderTickCounter renderTickCounter, float value, ClientWorld clientWorld
+   ) {
       NoRender norender = (NoRender)unsafeAccess.getModule2();
       if (norender != null && norender.check20()) {
-         return Fog.DUMMY;
+         // 1.21.11: applyFog returns a Vector4f instead of a Fog instance; NoFog pushes the
+         // fog distance terms past the far plane.
+         return new Vector4f(1.0E9F, 1.0E9F, 1.0E9F, 1.0E9F);
       } else {
          StatusEffectInstance statuseffectinstance = getStatusEffectInstanceByCamera(camera);
-
-         Fog fog;
+         Vector4f vector4f;
          try {
-            fog = (Fog)HandleInvoker.getObjectByObjectArray2(camera, fogType, vector4f, value, flag, value2);
+            vector4f = (Vector4f)HandleInvoker.getObjectByObjectArray2(camera, fogTypeIndex, renderTickCounter, value, clientWorld);
          } finally {
             onCameraStatusEffectInstance(camera, statuseffectinstance);
          }
-
          CustomFog customfog = (CustomFog)unsafeAccess2.getModule2();
-         if (customfog == null) {
-            return fog;
-         } else if (isCameraCustomFog(camera, customfog)) {
-            return fog;
-         } else {
-            float f = fog.start();
-            float f1 = fog.end();
-            float f2 = fog.red();
-            float f3 = fog.green();
-            float f4 = fog.blue();
-            FogShape fogshape = fog.shape();
-            if (customfog.check5()) {
-               f1 = customfog.getFloat2();
-               f = Math.min(customfog.getFloat6(), f1 - 0.1F);
-            }
-
-            if (customfog.check3()) {
-               float f5 = customfog.getFloat4();
-               f2 = getFloatByFloatFloatFloat(f5, f2, customfog.getFloat3());
-               f3 = getFloatByFloatFloatFloat(f5, f3, customfog.getFloat5());
-               f4 = getFloatByFloatFloatFloat(f5, f4, customfog.getFloat());
-            }
-
-            return new Fog(f, f1, fogshape, f2, f3, f4, fog.alpha());
+         if (customfog != null && customfog.check5() && !isCameraCustomFog(camera, customfog) && vector4f != null) {
+            float f1 = customfog.getFloat2();
+            float f = Math.min(customfog.getFloat6(), f1 - 0.1F);
+            vector4f.x = Math.min(vector4f.x, f);
+            vector4f.y = Math.min(vector4f.y, f1);
          }
+         return vector4f;
       }
    }
 }

@@ -18,27 +18,32 @@ public class ArmorLayerHook {
 
    @Hook(
       method = "method_65614",
-      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;II)V",
+      desc = "(Lnet/minecraft/class_4587;Lnet/minecraft/class_11659;III)V",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static void onLayerRenderStateMatrixStackVertexConsumerProviderIntInt(
-      LayerRenderState layerRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int count, int count2
+   public static void onLayerRenderStateMatrixStackVertexConsumerProviderIntInt2(
+      LayerRenderState layerRenderState,
+      MatrixStack matrixStack,
+      net.minecraft.client.render.command.OrderedRenderCommandQueue orderedRenderCommandQueue,
+      int count,
+      int count2,
+      int count3
    ) {
       if (IconRenderFlag.isFlag() && time != 0L) {
          RenderLayer renderlayer = (RenderLayer)ReflectionCache.getObjectByObjectLong(layerRenderState, time);
          if (renderlayer == null) {
-            HandleInvoker.onObjectArray(layerRenderState, matrixStack, vertexConsumerProvider, count, count2);
+            HandleInvoker.onObjectArray(layerRenderState, matrixStack, orderedRenderCommandQueue, count, count2, count3);
          } else {
             ReflectionCache.onObjectLongObject(layerRenderState, time, SystemDraw.entityTranslucent(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
 
             try {
-               HandleInvoker.onObjectArray(layerRenderState, matrixStack, vertexConsumerProvider, count, count2);
+               HandleInvoker.onObjectArray(layerRenderState, matrixStack, orderedRenderCommandQueue, count, count2, count3);
             } finally {
                ReflectionCache.onObjectLongObject(layerRenderState, time, renderlayer);
             }
          }
       } else {
-         HandleInvoker.onObjectArray(layerRenderState, matrixStack, vertexConsumerProvider, count, count2);
+         HandleInvoker.onObjectArray(layerRenderState, matrixStack, orderedRenderCommandQueue, count, count2, count3);
       }
    }
 }

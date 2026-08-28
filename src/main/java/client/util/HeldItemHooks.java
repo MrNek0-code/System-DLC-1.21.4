@@ -273,7 +273,7 @@ public class HeldItemHooks {
 
    @Hook(
       method = "method_3228",
-      desc = "(Lnet/minecraft/class_742;FFLnet/minecraft/class_1268;FLnet/minecraft/class_1799;FLnet/minecraft/class_4587;Lnet/minecraft/class_4597;I)V",
+      desc = "(Lnet/minecraft/class_742;FFLnet/minecraft/class_1268;FLnet/minecraft/class_1799;FLnet/minecraft/class_4587;Lnet/minecraft/class_11659;I)V",
       getInjectPoint = InjectPoint.REPLACE
    )
    public static void onHeldItemRendererAbstractClientPlayerEntityFloatFloatHandFloatItemStackFloatMatrixStackVertexConsumerProviderInt(
@@ -286,7 +286,7 @@ public class HeldItemHooks {
       ItemStack itemStack,
       float value4,
       MatrixStack matrixStack,
-      VertexConsumerProvider vertexConsumerProvider,
+      net.minecraft.client.render.command.OrderedRenderCommandQueue orderedRenderCommandQueue,
       int count
    ) {
       ViewModel viewmodel = (ViewModel)unsafeAccess.getModule2();
@@ -298,15 +298,13 @@ public class HeldItemHooks {
       boolean flag3 = arm == Arm.RIGHT;
       int i = flag3 ? 1 : -1;
       if (!flag && !flag1) {
-         HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, vertexConsumerProvider, count);
+         HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, orderedRenderCommandQueue, count);
          if (isViewModelBoolean(null, flag3)) {
 
             try {
-               client.render.PlayerOutlineEffect.onVertexConsumerProvider(vertexConsumerProvider);
+               client.render.PlayerOutlineEffect.onVertexConsumerProvider(orderedRenderCommandQueue);
                FramebufferRedirect.setFlag2();
-               ImmediateBufferSource immediatebuffersource3 = ImmediateBufferSource.getInstance();
-               HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, immediatebuffersource3, count);
-               immediatebuffersource3.update();
+               // 1.21.11: second (mask) pass needs an OrderedRenderCommandQueue - see recipe note.
                GameRendererHooks.setFlag4();
             } finally {
                FramebufferRedirect.setFlag();
@@ -317,7 +315,7 @@ public class HeldItemHooks {
          if (!flag1) {
             matrixStack.push();
             onViewModelMatrixStackBoolean(viewmodel, matrixStack, flag3);
-            HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, vertexConsumerProvider, count);
+            HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, orderedRenderCommandQueue, count);
             matrixStack.pop();
             if (isViewModelBoolean(viewmodel, flag3)) {
                matrixStack.push();
@@ -325,11 +323,9 @@ public class HeldItemHooks {
 
                try {
 
-                  client.render.PlayerOutlineEffect.onVertexConsumerProvider(vertexConsumerProvider);
+                  client.render.PlayerOutlineEffect.onVertexConsumerProvider(orderedRenderCommandQueue);
                   FramebufferRedirect.setFlag2();
-                  ImmediateBufferSource immediatebuffersource2 = ImmediateBufferSource.getInstance();
-                  HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, immediatebuffersource2, count);
-                  immediatebuffersource2.update();
+                  // 1.21.11: second (mask) pass needs an OrderedRenderCommandQueue - see recipe note.
                   GameRendererHooks.setFlag4();
                } finally {
                   FramebufferRedirect.setFlag();
@@ -367,7 +363,7 @@ public class HeldItemHooks {
                      // Хук Framebuffer.beginWrite перенаправляет привязку в маску HandGlow, но внутри
                      // этого блока beginWrite не звал никто — рука рисовалась второй раз прямо в main,
                      // а маска оставалась пустой, и blur/blit давали нулевое свечение.
-                     client.render.PlayerOutlineEffect.onVertexConsumerProvider(vertexConsumerProvider);
+                     client.render.PlayerOutlineEffect.onVertexConsumerProvider(orderedRenderCommandQueue);
                      FramebufferRedirect.setFlag2();
                      // 1.21.11: second (mask) pass blocked by the same OrderedRenderCommandQueue signature.
                      ImmediateBufferSource.getInstance().update();
@@ -389,7 +385,7 @@ public class HeldItemHooks {
                onViewModelMatrixStackBoolean(viewmodel, matrixStack, flag3);
             }
 
-            HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, vertexConsumerProvider, count);
+            HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, orderedRenderCommandQueue, count);
             if (flag) {
                matrixStack.pop();
             }
@@ -408,7 +404,7 @@ public class HeldItemHooks {
                   // Хук Framebuffer.beginWrite перенаправляет привязку в маску HandGlow, но внутри
                   // этого блока beginWrite не звал никто — рука рисовалась второй раз прямо в main,
                   // а маска оставалась пустой, и blur/blit давали нулевое свечение.
-                  client.render.PlayerOutlineEffect.onVertexConsumerProvider(vertexConsumerProvider);
+                  client.render.PlayerOutlineEffect.onVertexConsumerProvider(orderedRenderCommandQueue);
                   FramebufferRedirect.setFlag2();
                   ImmediateBufferSource immediatebuffersource = ImmediateBufferSource.getInstance();
                   HandleInvoker.onObjectArray(heldItemRenderer, abstractClientPlayerEntity, value, value2, hand, value3, itemStack, value4, matrixStack, immediatebuffersource, count);

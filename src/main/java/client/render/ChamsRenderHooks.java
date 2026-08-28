@@ -196,7 +196,7 @@ public class ChamsRenderHooks {
 
    @Hook(
       method = "method_64078",
-      desc = "(Lnet/minecraft/class_10186$class_10190;Lnet/minecraft/class_5321;Lnet/minecraft/class_3879;Lnet/minecraft/class_1799;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;ILnet/minecraft/class_2960;)V",
+      desc = "(Lnet/minecraft/class_10186$class_10190;Lnet/minecraft/class_5321;Lnet/minecraft/class_3879;Ljava/lang/Object;Lnet/minecraft/class_1799;Lnet/minecraft/class_4587;Lnet/minecraft/class_11659;ILnet/minecraft/class_2960;II)V",
       getInjectPoint = InjectPoint.REPLACE
    )
    public static void onEquipmentRendererLayerTypeRegistryKeyModelItemStackMatrixStackVertexConsumerProviderIntIdentifier(
@@ -204,11 +204,14 @@ public class ChamsRenderHooks {
       LayerType layerType,
       RegistryKey registryKey,
       Model model2,
+      Object renderState,
       ItemStack itemStack,
       MatrixStack matrixStack,
-      VertexConsumerProvider vertexConsumerProvider,
+      net.minecraft.client.render.command.OrderedRenderCommandQueue orderedRenderCommandQueue,
       int count,
-      Identifier identifier2
+      Identifier identifier2,
+      int count2,
+      int count3
    ) {
       boolean flagx = value > 0.0F && value < 1.0F;
       if (flagx && time != 0L && constructor != null) {
@@ -240,7 +243,7 @@ public class ChamsRenderHooks {
                   identifier = (Identifier)function.apply(object);
                }
 
-               VertexConsumer vertexconsumer1 = ItemRenderer.getItemGlintConsumer(vertexConsumerProvider, SystemDraw.entityTranslucent(identifier), flag1, false);
+               VertexConsumer vertexconsumer1 = ItemRenderer.getItemGlintConsumer(orderedRenderCommandQueue, SystemDraw.entityTranslucent(identifier), flag1, false);
                model2.render(matrixStack, vertexconsumer1, count, i, k);
                flag1 = false;
             }
@@ -250,15 +253,15 @@ public class ChamsRenderHooks {
                Object object1 = constructor2.newInstance(armortrim, layerType, registryKey);
                Sprite sprite = (Sprite)function1.apply(object1);
                VertexConsumer vertexconsumer = sprite.getTextureSpecificVertexConsumer(
-                  vertexConsumerProvider.getBuffer(TexturedRenderLayers.ARMOR_TRIMS_RENDER_LAYER)
+                  orderedRenderCommandQueue.getBuffer(TexturedRenderLayers.ARMOR_TRIMS_RENDER_LAYER)
                );
                model2.render(matrixStack, vertexconsumer, count, i, getIntByInt(-1));
             }
          } catch (Exception exception) {
-            HandleInvoker.onObjectArray(equipmentRenderer, layerType, registryKey, model2, itemStack, matrixStack, vertexConsumerProvider, count, identifier2);
+            HandleInvoker.onObjectArray(equipmentRenderer, layerType, registryKey, model2, itemStack, matrixStack, orderedRenderCommandQueue, count, identifier2);
          }
       } else {
-         HandleInvoker.onObjectArray(equipmentRenderer, layerType, registryKey, model2, itemStack, matrixStack, vertexConsumerProvider, count, identifier2);
+         HandleInvoker.onObjectArray(equipmentRenderer, layerType, registryKey, model2, itemStack, matrixStack, orderedRenderCommandQueue, count, identifier2);
       }
    }
 

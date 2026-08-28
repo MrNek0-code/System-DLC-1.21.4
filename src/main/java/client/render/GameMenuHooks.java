@@ -102,20 +102,22 @@ public class GameMenuHooks {
    }
 
    @Hook(
-      target = GameMenuScreen.class,
-      method = "method_47632",
-      desc = "()V",
+      target = MinecraftClient.class,
+      method = "method_18096",
+      desc = "(Lnet/minecraft/class_437;ZZ)V",
       getInjectPoint = InjectPoint.REPLACE
    )
-   public static void onGameMenuScreen(GameMenuScreen gameMenuScreen) {
+   public static void onMinecraftClientDisconnectScreenBooleanBoolean(MinecraftClient minecraftClient, net.minecraft.client.gui.screen.Screen screen, boolean flag, boolean flag2) {
+      // 1.21.11: the pause-menu disconnect action moved from GameMenuScreen into
+      // MinecraftClient.disconnect(Screen, showCredits, quitting).
       if (!SafeLeave.isFlag()) {
-         HandleInvoker.onObjectArray(gameMenuScreen);
+         HandleInvoker.onObjectArray(minecraftClient, screen, flag, flag2);
       } else if (SafeLeave.isFlag2()) {
          SafeLeave.setFlag2(false);
-         HandleInvoker.onObjectArray(gameMenuScreen);
+         HandleInvoker.onObjectArray(minecraftClient, screen, flag, flag2);
       } else {
          SafeLeave.setFlag2(true);
-         if (ScreenHelper.time != -1L) {
+         if (screen instanceof GameMenuScreen gameMenuScreen && ScreenHelper.time != -1L) {
             ButtonWidget buttonwidget = (ButtonWidget)ReflectionCache.getObjectByObjectLong(gameMenuScreen, ScreenHelper.time);
             if (buttonwidget != null) {
                buttonwidget.active = true;
